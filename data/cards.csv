@@ -14,6 +14,6 @@ summon_common_01,石像活化,Statua Animata,summon,3,self,common,"summon:1","su
 dmg_rare_01,裂解切割,Scissio Dissolvens,attack,2,enemy,rare,"damage:8;damage:8","","","damage:10;damage:10","",2
 mana_rare_01,星尘导向,Pulvis Stellae Dux,aux,0,self,rare,"draw:1;mana:3","buff,draw","","draw:2;mana:4","",2
 heal_rare_01,霜纹凝息,Gelu Crystallinum,attack,3,enemy,rare,"damage:24;heal:2","","","damage:30;heal:3","",2
-corruption_legend_01,裂痛蚀魂,Dolor Internus,curse,3,enemy,legend,"corruption:2;damage:30","curse,legend,sealed,repeat_upgrade","1","corruption:2;damage:36","damage:6",1
+corruption_legend_01,裂痛蚀魂,Dolor Internus,curse,3,enemy,legend,"corruption:2;damage:30","curse,legend,repeat_upgrade","","corruption:2;damage:36","damage:6",1
 dmg_legend_01,终息绝命,Finis Vitalis,attack,4,enemy,legend,"corruption:3;vulnerable:1;damage:42","legend,sealed,repeat_upgrade","1","corruption:3;vulnerable:2;damage:48","damage:6",1
 fort_legend_01,银兽护心,Custos Argenteus,defense,3,self,legend,"ward:12;heal:12;fortitude:3","defense,legend,repeat_upgrade","","ward:16;heal:16;fortitude:4","ward:4;heal:4",1

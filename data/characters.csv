@@ -1,4 +1,4 @@
-id,name_cn,name_en,hp,max_mana,draw_count,hand_limit,start_gold,passive,starter_deck,art
-victor,维克托,Victor,60,3,5,7,100,turn_start_random_upgrade:1,dmg_common_01:5;ward_common_01:5;disarm_common_01:2;dmg_zero_01:1,victor
-ophelia,奥菲莉亚,Ophelia Winter,55,3,5,7,100,first_attack_bonus:2,dmg_common_01:4;ward_common_01:3;draw_common_01:2;burn_common_01:2;vuln_common_01:2,ophelia
-sebastian,塞巴斯蒂安,Sebastian Cross,65,3,5,7,100,break_heal:3,dmg_common_01:3;ward_common_01:4;disarm_common_01:2;fort_ward_common_01:2;fort_common_01:2,sebastian
+id,name_cn,name_en,hp,max_mana,draw_count,hand_limit,start_gold,passive,starter_deck
+victor,维克托,Victor,60,3,5,10,100,"turn_start_random_upgrade:1","dmg_common_01:5;ward_common_01:5;disarm_common_01:2;dmg_zero_01:1"
+ophelia,奥菲莉亚,Ophelia,55,3,5,10,100,"first_attack_bonus:2","dmg_common_01:4;ward_common_01:3;draw_common_01:2;burn_common_01:2;vuln_common_01:2"
+sebastian,塞巴斯蒂安,Sebastian,65,3,5,10,100,"break_heal:3","dmg_common_01:3;ward_common_01:4;disarm_common_01:2;fort_ward_common_01:2;fort_common_01:2"

@@ -49,7 +49,19 @@ Android 导出时外部目录不可用，回退 user://art 与 user://saves。
 
 存档格式与字段沿用任务6的 save.json。
 
+## 导出目录同步与缺图清单
+- 项目根目录 art/ 与 Windows 导出目录 build/windows/art/ 使用相同子目录结构（bg/frames/cards/characters/enemies/ui/map/fx）；打包前把项目根目录 art/ 同步到 build/windows/art/，桌面导出版运行时读取 exe 同级 art/。
+- 项目当前未随包提供正式美术 PNG 时，八个子目录为空，全部槽位自动回退程序化占位/文字，不报错、不阻塞；缺失文件清单按完整绑定表核对。
+- 抽牌堆/弃牌堆/封印堆卡面网格同样走 卡框 art/frames、插画 art/cards 四级回退，缺图时显示占位色块并保留文字。
+
 ## 导出设置说明
 - Windows 导出取消“嵌入 PCK”，输出 exe + pck。
 - 不引入 C#/.NET，不生成额外 dll。
 - art 与 saves 为运行目录外部资源，不塞进 pck。
+
+## Android 图片路径与打包（v1.8）
+- 桌面优先级保持：exe 同级 art/ → user://art/ → res://art/ → 程序化占位。
+- Android 跳过 exe 同级：user://art/ → res://art/（已导入/打包资源） → 程序化占位。
+- 导出 APK 前须对项目根目录 art/ 执行一次 Godot 导入（编辑器或 --import），使 res://art/ 资源随包；data/*.csv 通过 include_filter 进包，排除 docs/build/临时文件。
+- res:// 路径优先 ResourceLoader.exists + load；未导入的随包原始 PNG 用 FileAccess 读字节 + load_png_from_buffer；user:// 路径用 FileAccess 读字节 + load_png_from_buffer，不直接对虚拟路径调用 Image.load_from_file。
+- 缓存不缓存 null 占位；源文件删除/损坏或更高优先级目录新增同名图时自动失效重走候选链。

@@ -1,4 +1,4 @@
-id,name_cn,hp,max_hp,type,intent_pattern,actions,tags,summon_id,phase_count,weakness,art
-dummy,占位敌人,20,20,normal,attack4>channel10,attack:4;channel:10,,,1,"disarm,stun",dummy
-dummy_elite,占位精英,35,35,elite,attack6>channel14>ward8,attack:6;channel:14;ward:8,elite,,1,"disarm,stun",dummy_elite
-dummy_boss,占位首领,55,55,boss,attack8>channel18>ward10,attack:8;channel:18;ward:10,boss,,1,"disarm,stun",dummy_boss
+id,name_cn,hp,max_hp,type,intent_pattern,actions,tags,summon_id,phase_count,weakness
+dummy,占位敌人,20,20,normal,"attack4>channel10","attack:4;channel:10","","",1,"disarm,stun"
+dummy_elite,占位精英,35,35,elite,"attack6>channel14>ward8","attack:6;channel:14;ward:8","elite","",1,"disarm,stun"
+dummy_boss,占位首领,55,55,boss,"attack8>channel18>ward10","attack:8;channel:18;ward:10","boss","",1,"disarm,stun"

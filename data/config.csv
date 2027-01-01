@@ -31,7 +31,6 @@ shop_delete_cost_1,50
 shop_delete_cost_2,100
 potion_price,40
 map_shortcut_key,M
-log_shortcut_key,L
 map_node_count,10
 map_node_types,"normal,event,normal,elite,rest,normal,shop,event,event,boss"
 shop_card_price_common,40
@@ -39,3 +38,7 @@ shop_card_price_rare,60
 shop_card_price_legend,80
 boss_chapter_hp_growth,0.35
 boss_chapter_damage_growth,0.12
+log_shortcut_key,L
+node_info_shortcut_key,N
+map_fixed_nodes,"5:elite;8:shop;9:rest;10:boss"
+map_random_pool,"normal:3;event:3"

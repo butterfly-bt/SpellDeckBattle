@@ -20,19 +20,40 @@ GitHub Release 附件名不支持非 ASCII 字符，上传时统一改为等义 
 | v1.5 源码 | `SpellDeckBattle_source_v1.5.zip` | `SpellDeckBattle_source_v1.5.zip` |
 | v1.6 | `SpellDeckBattle_v1.6_布局v2与护盾显示_Windows.zip` | `SpellDeckBattle_v1.6_LayoutV2_Shield_Windows.zip` |
 | v1.7 | `spelldeckbattle.zip`（完整包，含 exe + pck + art/ + saves/ + README.txt） | `SpellDeckBattle_v1.7_Full_Windows.zip` |
-| 美术资源包（v1.5 Release，供 v1.3–v1.6 使用） | `art.zip` | `SpellDeckBattle_art.zip` |
-源码开放：**仅 v1.3 与 v1.5**（v1.5 在 `main` 与 tag `v1.5`，v1.3 在 tag `v1.3`）；其余版本仅有 Release，不提供源码。
+| v1.8 | `SpellDeckBattle_v1.8_ESC暂停与触屏适配_Windows.zip` | `SpellDeckBattle_v1.8_ESC_Touch_Windows.zip` |
+| v1.8 Android | `com.spelldeck.battle.apk` | `SpellDeckBattle_v1.8_ESC_Touch_Android.apk` |
+| v1.8 源码 | `SpellDeckBattle_source_v1.8.zip` | `SpellDeckBattle_source_v1.8.zip` |
+| 美术资源包（v1.5 Release，供 v1.3–v1.6、v1.8 使用） | `art.zip` | `SpellDeckBattle_art.zip` |
+源码开放：**v1.3、v1.5、v1.8**（v1.8 在 `main` 与 tag `v1.8`，v1.5 / v1.3 在对应 tag）；其余版本仅有 Release，不提供源码。
 
 ### 美术资源包（art 包）说明
 
-- v1.1–v1.6 安装包均**不含图片**（v1.7 完整包已内嵌本 art 包的同款 `art/` 目录，无需再下；v1.6 为 exe + pck 轻量包，单独发布了 `SpellDeckBattle_v1.6_LayoutV2_Shield_Windows.zip`）；`art.zip`（Release 附件名 `SpellDeckBattle_art.zip`，289,441,468 字节 / 约 277 MB，198 个文件，MD5 `d036ed4ea74c43ca52df0270cd0e90bb`）是独立的美术资源包，挂载在 [v1.5 Release](https://github.com/butterfly-bt/SpellDeckBattle/releases/tag/v1.5)。
+- v1.1–v1.6 与 v1.8 的 Windows 安装包均**不含图片**（v1.7 完整包已内嵌本 art 包的同款 `art/` 目录，无需再下；v1.6 为 exe + pck 轻量包，单独发布了 `SpellDeckBattle_v1.6_LayoutV2_Shield_Windows.zip`）；Android APK 均不含内置 `art/`，图片需放入 `user://art/`；`art.zip`（Release 附件名 `SpellDeckBattle_art.zip`，289,441,468 字节 / 约 277 MB，198 个文件，MD5 `d036ed4ea74c43ca52df0270cd0e90bb`）是独立的美术资源包，挂载在 [v1.5 Release](https://github.com/butterfly-bt/SpellDeckBattle/releases/tag/v1.5)。
 - 用法：**解压到游戏根目录，得到 `<游戏根目录>/art/`**（与 `SpellDeckBattle.exe`、`SpellDeckBattle.pck` 同级）。不装也能启动游玩，但是「无图画版」（全部程序化占位）；装上才是完整美术版。
 - 内容：`art/bg`（含 1280 / 1920 / 1280_webp / 1920_webp 备选）、`art/cards`（含 1024 备选）、`art/characters`（含 256 / 512）、`art/enemies`（含 256 / 512）、`art/frames`、`art/fx`、`art/map`、`art/ui`（含 256 / 512）。全部为明文 PNG / WebP，同名覆盖即可自定义画风，坏图 / 删图自动回退占位。
-- 兼容：v1.4–v1.6 支持全部八类（v1.6 起另绑定 `icon_deck` / `icon_draw_pile` / `icon_discard_pile` / `icon_sealed_pile` 四个图标槽，art 包内已包含）；v1.3 仅读取 `bg` `cards` `characters` `enemies` `frames` `ui` 六类（`map` / `fx` 为 v1.4 新增，v1.3 忽略）。v1.1、v1.2 未完整支持该包。
+- 兼容：v1.4–v1.6、v1.8 支持全部八类（v1.6 起另绑定 `icon_deck` / `icon_draw_pile` / `icon_discard_pile` / `icon_sealed_pile` 四个图标槽，art 包内已包含）；v1.3 仅读取 `bg` `cards` `characters` `enemies` `frames` `ui` 六类（`map` / `fx` 为 v1.4 新增，v1.3 忽略）。v1.1、v1.2 未完整支持该包。
 
 ---
 
-## v1.7（Gen-8 · 完整包：地图随机池与手牌上限）— 当前最新发布版
+## v1.8（Gen-9 · ESC暂停、魔力徽章与Android触屏）— 当前最新发布版
+
+- **Windows**：`SpellDeckBattle_v1.8_ESC_Touch_Windows.zip`（原文件 `SpellDeckBattle_v1.8_ESC暂停与触屏适配_Windows.zip`，30,371,768 字节 / 约 29 MB，MD5 `8502cc2dfcefb402a5cc279af5a7a3e1`）；含 `SpellDeckBattle.exe`（84,214,784 字节，MD5 `8e342c1668a1fd2f77623cd3e37decc3`）、`SpellDeckBattle.pck`（164,656 字节，MD5 `d6dd9c216d422a7a495c296754305b76`）、`README.txt` 及空 `art/*`、`saves/` 目录；**不含图片**，需另下 `SpellDeckBattle_art.zip` 解压至根目录，否则为无图画版。
+- **Android（新增）**：`SpellDeckBattle_v1.8_ESC_Touch_Android.apk`（原文件 `com.spelldeck.battle.apk`，24,293,401 字节 / 约 23 MB，MD5 `31a51ceb4af1763f3885a11f67b63aa8`）；包名 `com.spelldeck.battle`，arm64-v8a，debug 签名（CN=Android Debug），versionCode=8 / versionName=1.8.0，minSdk 21 / targetSdk 34；`assets/data/` 下 4 个原始 CSV 与源码逐字节一致，APK 内无 `art/` 图片、无 docs/build/测试残留。
+- **源码**：✅ 已开放（tag `v1.8` / `main` 与附件 `SpellDeckBattle_source_v1.8.zip`，96,165 字节，MD5 `3b716ef29208862404ae455c341ece6c`）。
+
+### 相对 v1.7 的变化（任务13）
+1. **ESC 暂停 / 退出菜单与返回键**：战斗 / 商店 / 事件 / 休息按 ESC 优先关闭浮层，无浮层时打开半透明全屏暂停菜单（继续游戏 / 返回地图 / 返回主菜单），不丢牌组、金币、地图进度与血量；暂停期间屏蔽出牌、结束回合、拖拽与触屏输入；全屏地图按 ESC 关闭地图，主菜单按 ESC 不打开暂停；Android 系统返回键映射为 ESC 同一行为，`quit_on_go_back=false`。
+2. **玩家当前魔力值放大显示**：手牌区左侧新增高对比圆角徽章“魔力 当前/最大”（34px），回合重置、出牌扣费、mana 回复实时更新，可显示超过上限（如 5/3）并暖色高亮；不遮挡手牌与出牌区。
+3. **Android 触屏适配与路径规则**：新增 `InputEventScreenTouch` / `ScreenDrag` 触屏拖拽出牌，保留桌面鼠标拖拽，悬停放大仅桌面生效；Android 图片读取跳过 exe 同级（`user://art/ → res://art/ → 程序化占位`）；横屏 `sensor_landscape`、`canvas_items+expand`、mobile 渲染、安全区边距回退；存档固定 `user://saves/save.json`。
+4. **导出与校验**：APK 通过 apksigner v1/v2/v3 校验；Windows 重新导出 exe+pck 分离，PCK 15 项校验通过；config.csv 43 键既有数值零改动，核心脚本/场景仍 5 个、CSV 仍 4 个。
+5. **回归自检**：任务1–7 197/197 + 任务8 65/65 + 任务9 82/82 + 任务10 106/106 + 任务11 82/82 + v1.7 106/106 + v1.8 110/110（合计 748 项）全部通过。
+
+---
+
+## v1.7（Gen-8 · 图片排查与节点随机化）
+
+- 迭代清单记录：`SpellDeckBattle_v1.7_图片排查与节点随机化_Windows.zip`（MD5 `778d7dbe3b0defec454561026a026c97`）、`SpellDeckBattle_source_v1.7.zip`（MD5 `5d8f127e182969f4a14cd68157e3cfac`）；本次归档未收到这两份文件，GitHub v1.7 Release 提供的是带完整 `art/` 的 v1.7 打包 `SpellDeckBattle_v1.7_Full_Windows.zip`（319,651,681 字节，MD5 `50d5e719a77671650455b2301bf4dc25`，exe `8e342c16…`、pck `c506880c…`、177 个 art 文件与 `SpellDeckBattle_art.zip` 逐文件一致）。
+- **源码**：❌ 仅 Release，不开放源码（tag `v1.7` 仅含 `RELEASE_ONLY.md`）。
 
 - **Windows（完整包）**：`SpellDeckBattle_v1.7_Full_Windows.zip`（原文件 `spelldeckbattle.zip`，319,651,681 字节 / 约 305 MB，MD5 `50d5e719a77671650455b2301bf4dc25`）；包内含 `SpellDeckBattle.exe`（84,214,784 字节，MD5 `8e342c1668a1fd2f77623cd3e37decc3`）、`SpellDeckBattle.pck`（153,952 字节，MD5 `c506880cce19c54c231d21f0840aa005`）、完整 `art/`（177 个文件，与 `SpellDeckBattle_art.zip` 逐文件 MD5 一致）、`saves/` 与 `README.txt`。解压即完整美术版，无需另下 art 包。
 - **源码**：❌ 仅 Release，不开放源码（tag `v1.7` 仅含 `RELEASE_ONLY.md`）。

@@ -19,3 +19,7 @@
 10. 设置占位面板的“重置存档”可把 unlocked_chapter 重置为 1、completed_chapters 清空，并刷新主菜单/章节状态。
 11. 任务1–5全部验收不回归。
 12. 核心文件仍为9个，未新增管理器或空模块。
+
+## E. Android 存档路径（v1.8）
+13. Android 读写固定使用 user://saves/save.json；路径优先级函数在 Android 分支仅返回该路径。
+14. 桌面仍保持 exe 同级 → user://saves → 旧版 user://save.json 读取优先级与写档回退。

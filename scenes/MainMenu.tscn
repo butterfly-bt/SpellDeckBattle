@@ -239,20 +239,28 @@ horizontal_alignment = 1
 autowrap_mode = 3
 text = "存档：未加载"
 
+[node name="DevModeCheck" type="CheckButton" parent="SettingsPanel"]
+layout_mode = 1
+offset_left = 120.0
+offset_top = 176.0
+offset_right = 440.0
+offset_bottom = 216.0
+text = "开发者模式（战斗内显示开战/选敌入口）"
+
 [node name="ResetSaveButton" type="Button" parent="SettingsPanel"]
 layout_mode = 1
 offset_left = 100.0
-offset_top = 210.0
+offset_top = 228.0
 offset_right = 260.0
-offset_bottom = 256.0
+offset_bottom = 274.0
 text = "重置存档"
 
 [node name="SettingsCloseButton" type="Button" parent="SettingsPanel"]
 layout_mode = 1
 offset_left = 300.0
-offset_top = 210.0
+offset_top = 228.0
 offset_right = 460.0
-offset_bottom = 256.0
+offset_bottom = 274.0
 text = "关闭"
 
 [node name="ResultPanel" type="Panel" parent="."]

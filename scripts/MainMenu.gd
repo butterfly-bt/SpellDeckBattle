@@ -20,12 +20,14 @@ const CHARACTER_ART_DIR := "art/characters/"
 ## 当前进程内的解锁进度（启动时由存档覆盖；重置存档时回到 1）。
 static var unlocked_chapter: int = 1
 static var selected_character_id: String = ""
+static var dev_mode: bool = false
 
 ## 局外存档字段（与 save.json 一一对应）。
 var save_exists: bool = false
 var last_character_id: String = "victor"
 var completed_chapters: Array[int] = []
 var last_played_chapter: int = 1
+var dev_mode_enabled: bool = false
 
 @onready var menu_hint_label: Label = $MainMenuPanel/MenuHintLabel
 @onready var start_button: Button = $MainMenuPanel/StartButton
@@ -49,6 +51,7 @@ var last_played_chapter: int = 1
 @onready var codex_close_button: Button = $CodexPanel/CodexCloseButton
 @onready var settings_panel: Panel = $SettingsPanel
 @onready var settings_save_label: Label = $SettingsPanel/SettingsSaveLabel
+@onready var dev_mode_check: CheckButton = $SettingsPanel/DevModeCheck
 @onready var reset_save_button: Button = $SettingsPanel/ResetSaveButton
 @onready var settings_close_button: Button = $SettingsPanel/SettingsCloseButton
 
@@ -73,6 +76,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			win.mode = Window.MODE_MAXIMIZED
 		else:
 			win.mode = Window.MODE_FULLSCREEN
+		return
+	if key != null and key.pressed and not key.echo and (key.keycode == KEY_ESCAPE or key.physical_keycode == KEY_ESCAPE):
+		# 主菜单按 ESC 不打开暂停菜单，也不退出；仅消费按键。
+		get_viewport().set_input_as_handled()
+
+## Android 系统返回键在主菜单不做任何操作（不打开暂停菜单、不误退出）。
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		pass
 
 func _ready() -> void:
 	var cfg_rows := _load_csv(DATA_DIR + "config.csv")
@@ -86,6 +98,7 @@ func _ready() -> void:
 	quit_button.pressed.connect(_on_quit_pressed)
 	codex_close_button.pressed.connect(func(): _show_screen(Screen.MAIN_MENU))
 	settings_close_button.pressed.connect(func(): _show_screen(Screen.MAIN_MENU))
+	dev_mode_check.toggled.connect(_on_dev_mode_toggled)
 	reset_save_button.pressed.connect(_reset_save)
 	character_back_button.pressed.connect(func(): _show_screen(Screen.MAIN_MENU))
 	chapter_back_button.pressed.connect(func(): _show_screen(Screen.MAIN_MENU))
@@ -94,6 +107,7 @@ func _ready() -> void:
 	_apply_menu_background()
 	_build_character_buttons()
 	_show_screen(Screen.MAIN_MENU)
+	_apply_safe_area_margins()
 
 
 # ---------------- 局外存档（user://save.json） ----------------
@@ -125,12 +139,24 @@ func _exe_dir() -> String:
 const PNG_MAGIC: Array = [137, 80, 78, 71, 13, 10, 26, 10]
 var _menu_texture_cache: Dictionary = {}
 
+## 平台判断：Android 跳过 exe 同级 art/。
+func _is_android() -> bool:
+	return OS.has_feature("android") or OS.get_name() == "Android"
+
+## 外置图片候选路径：桌面 exe 同级 → user:// → res://；Android user:// → res://（已导入/打包）。
+func texture_candidates_for_platform(rel_path: String, android: bool) -> Array[String]:
+	var out: Array[String] = []
+	if android:
+		out.append("user://" + rel_path)
+		out.append("res://" + rel_path)
+		return out
+	out.append(_exe_dir().path_join(rel_path))
+	out.append("user://" + rel_path)
+	out.append("res://" + rel_path)
+	return out
+
 func _menu_texture_candidates(rel_path: String) -> Array[String]:
-	return [
-		_exe_dir().path_join(rel_path),
-		"user://" + rel_path,
-		"res://" + rel_path
-	]
+	return texture_candidates_for_platform(rel_path, _is_android())
 
 ## 校验 PNG 头尾（魔数 + IEND），损坏/截断文件判无效。
 func _menu_png_valid(bytes: PackedByteArray) -> bool:
@@ -197,6 +223,39 @@ func _menu_texture(rel_path: String) -> Texture2D:
 			return tex
 	return null
 
+## 安全区边距（设计分辨率 1280x720）；无安全区信息或桌面环境返回 0 回退。
+func _safe_area_margins() -> Vector4:
+	if DisplayServer.get_name() == "Headless":
+		return Vector4.ZERO
+	var win := get_window()
+	if win == null:
+		return Vector4.ZERO
+	var win_size := win.size
+	if win_size.x <= 0 or win_size.y <= 0:
+		return Vector4.ZERO
+	var safe := DisplayServer.get_display_safe_area()
+	if safe.size.x <= 0 or safe.size.y <= 0:
+		return Vector4.ZERO
+	var win_pos := win.position
+	var left_px := maxi(0, safe.position.x - win_pos.x)
+	var top_px := maxi(0, safe.position.y - win_pos.y)
+	var right_px := maxi(0, (win_pos.x + win_size.x) - (safe.position.x + safe.size.x))
+	var bottom_px := maxi(0, (win_pos.y + win_size.y) - (safe.position.y + safe.size.y))
+	if left_px == 0 and top_px == 0 and right_px == 0 and bottom_px == 0:
+		return Vector4.ZERO
+	var sx := 1280.0 / float(win_size.x)
+	var sy := 720.0 / float(win_size.y)
+	return Vector4(float(left_px) * sx, float(top_px) * sy, float(right_px) * sx, float(bottom_px) * sy)
+
+func _apply_safe_area_margins() -> void:
+	var margins := _safe_area_margins()
+	if margins == Vector4.ZERO:
+		return
+	var title := get_node_or_null("TitleLabel") as Label
+	if title != null:
+		title.offset_left += margins.x
+		title.offset_top += margins.y
+
 ## 主菜单背景：art/bg/bg_menu.png，存在时覆盖默认深色底（保持宽高比 cover）。
 func _apply_menu_background() -> void:
 	var tex := _menu_texture(BG_DIR + "bg_menu.png")
@@ -220,15 +279,28 @@ func _portable_save_path() -> String:
 func _user_save_path() -> String:
 	return "user://" + SAVE_REL_PATH
 
-## 实际读取的存档路径（按 rules_assets.md 优先级）：
-## exe 同级 saves/save.json → user://saves/save.json → 旧版 user://save.json（任务6兼容）。
+## 存档路径优先级：桌面 exe 同级 saves/save.json → user://saves/save.json → 旧版 user://save.json；
+## Android 固定 user://saves/save.json（不读取 exe 同级，也不申请外部存储权限）。
+func save_path_priority(android: bool) -> Array[String]:
+	var out: Array[String] = []
+	if not android:
+		out.append(_portable_save_path())
+	out.append(_user_save_path())
+	if not android:
+		out.append(LEGACY_SAVE_PATH)
+	return out
+
+func save_write_candidates(android: bool) -> Array[String]:
+	var out: Array[String] = []
+	if not android:
+		out.append(_portable_save_path())
+	out.append(_user_save_path())
+	return out
+
 func _save_read_path() -> String:
-	if FileAccess.file_exists(_portable_save_path()):
-		return _portable_save_path()
-	if FileAccess.file_exists(_user_save_path()):
-		return _user_save_path()
-	if FileAccess.file_exists(LEGACY_SAVE_PATH):
-		return LEGACY_SAVE_PATH
+	for p in save_path_priority(_is_android()):
+		if FileAccess.file_exists(p):
+			return p
 	return ""
 
 ## 读取存档；缺失、损坏或字段缺失时逐项回退默认值，不报错、不阻塞启动。
@@ -238,6 +310,8 @@ func _load_save() -> void:
 	last_character_id = _default_character_id()
 	completed_chapters.clear()
 	last_played_chapter = 1
+	dev_mode_enabled = false
+	dev_mode = false
 	selected_character_id = last_character_id
 	var read_path := _save_read_path()
 	if read_path == "":
@@ -270,6 +344,22 @@ func _load_save() -> void:
 				completed_chapters.append(chapter)
 	completed_chapters.sort()
 	last_played_chapter = clampi(_parse_save_int(data.get("last_played_chapter", 1), 1), 1, CHAPTER_NAMES.size())
+	var raw_dev = data.get("dev_mode", false)
+	dev_mode_enabled = (raw_dev == true) or (str(raw_dev).strip_edges().to_lower() == "true")
+	dev_mode = dev_mode_enabled
+	if is_instance_valid(dev_mode_check):
+		dev_mode_check.set_pressed_no_signal(dev_mode_enabled)
+
+func _on_dev_mode_toggled(pressed: bool) -> void:
+	dev_mode_enabled = pressed
+	dev_mode = pressed
+	# 若战斗场景已存在，立即同步开关状态（设置切换即时生效）。
+	if _current_battle != null and is_instance_valid(_current_battle):
+		_current_battle.set("dev_mode", pressed)
+		if _current_battle.has_method("_update_dev_visibility"):
+			_current_battle.call("_update_dev_visibility")
+	_write_save()
+	_refresh_settings_label("开发者模式已%s" % ("开启" if pressed else "关闭"))
 
 ## 写回仅含局外进度的存档；局内牌组/地图/战斗状态一律不写入。
 ## 路径优先级：exe 同级 saves/（目录自动创建）→ user://saves/；两者都不可写时保留内存默认值，不崩溃。
@@ -279,24 +369,24 @@ func _write_save() -> bool:
 		"unlocked_chapter": unlocked_chapter,
 		"last_character_id": last_character_id,
 		"completed_chapters": completed_chapters,
-		"last_played_chapter": last_played_chapter
+		"last_played_chapter": last_played_chapter,
+		"dev_mode": dev_mode_enabled
 	}
 	var text := JSON.stringify(data, "\t")
-	var exe_dir := DirAccess.open(_exe_dir())
-	if exe_dir != null and exe_dir.make_dir_recursive("saves") == OK:
-		var file := FileAccess.open(_portable_save_path(), FileAccess.WRITE)
+	for path in save_write_candidates(_is_android()):
+		var dir_path := path.get_base_dir()
+		if dir_path.begins_with("user://") or dir_path.begins_with("res://"):
+			DirAccess.make_dir_recursive_absolute(dir_path)
+		else:
+			var dir := DirAccess.open(dir_path.get_base_dir())
+			if dir == null or dir.make_dir_recursive(dir_path.get_file()) != OK:
+				continue
+		var file := FileAccess.open(path, FileAccess.WRITE)
 		if file != null:
 			file.store_string(text)
 			file.close()
 			save_exists = true
 			return true
-	DirAccess.make_dir_recursive_absolute("user://saves")
-	var user_file := FileAccess.open(_user_save_path(), FileAccess.WRITE)
-	if user_file != null:
-		user_file.store_string(text)
-		user_file.close()
-		save_exists = true
-		return true
 	return false
 
 ## 有效存档判定：文件成功解析，或内存/文件中已有解锁或完成章节记录。
@@ -319,6 +409,10 @@ func _reset_save() -> void:
 	selected_character_id = last_character_id
 	completed_chapters.clear()
 	last_played_chapter = 1
+	dev_mode_enabled = false
+	dev_mode = false
+	if is_instance_valid(dev_mode_check):
+		dev_mode_check.set_pressed_no_signal(false)
 	_write_save()
 	_build_character_buttons()
 	_refresh_main_menu_state()
@@ -329,8 +423,9 @@ func _reset_save() -> void:
 func _refresh_settings_label(prefix: String = "") -> void:
 	var cname := _character_name(last_character_id)
 	var done_text := "无" if completed_chapters.is_empty() else str(completed_chapters)
-	var base := "存档：%s｜已解锁至第 %d 章｜最后角色 %s｜已完成章节 %s｜最后游玩第 %d 章" % [
-		"已存在" if _has_valid_save() else "无", unlocked_chapter, cname, done_text, last_played_chapter
+	var base := "存档：%s｜已解锁至第 %d 章｜最后角色 %s｜已完成章节 %s｜最后游玩第 %d 章｜开发者模式 %s" % [
+		"已存在" if _has_valid_save() else "无", unlocked_chapter, cname, done_text, last_played_chapter,
+		"开启" if dev_mode_enabled else "关闭"
 	]
 	settings_save_label.text = base if prefix == "" else "%s\n%s" % [prefix, base]
 
@@ -491,6 +586,7 @@ func _enter_chapter(index: int) -> void:
 	battle.configure_run_chapter = index
 	battle.configure_run_chapter_name = _chapter_name(index)
 	battle.embedded_in_menu = true
+	battle.dev_mode = dev_mode_enabled
 	battle_host.add_child(battle)
 	_current_battle = battle
 	battle.chapter_finished.connect(_on_chapter_finished)

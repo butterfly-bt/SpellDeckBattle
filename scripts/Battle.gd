@@ -62,7 +62,11 @@ const UI_ICON_FILES := {
 	"attack_down": "icon_attack_down.png",
 	"burn": "icon_burn.png",
 	"corruption": "icon_corruption.png",
-	"gold": "icon_gold.png"
+	"gold": "icon_gold.png",
+	"draw_pile": "icon_draw_pile.png",
+	"discard_pile": "icon_discard_pile.png",
+	"deck": "icon_deck.png",
+	"sealed_pile": "icon_sealed_pile.png"
 }
 const EFFECT_TEXT_TEMPLATES := {
 	"damage": "造成 {v} 点伤害",
@@ -89,7 +93,7 @@ const ANIM_HOVER := 0.1
 const ANIM_RETURN := 0.12
 const ANIM_PLAY := 0.15
 const ANIM_PLAY_FADE := 0.1
-const ANIM_FLOAT := 0.4
+const ANIM_FLOAT := 0.6
 const ANIM_FLASH := 0.1
 const ANIM_SHAKE := 0.1
 const ANIM_SHAKE_AMPLITUDE := 5.0
@@ -98,13 +102,16 @@ const ANIM_FX := 0.25
 const FLOAT_FONT_SIZE := 30
 ## 敌怪打出的伤害：屏幕中间偏下方靠近手牌区的加大数字。
 const ENEMY_DAMAGE_BANNER_FONT_SIZE := 48
+## 击杀最后一名敌人后等待约 1 秒再弹出地图/结算，保证最后一段伤害飘字完整显示。
+const WIN_DELAY_SECONDS := 1.0
 
 @onready var title_label: Label = $TitleLabel
 @onready var state_label: Label = $StateLabel
 @onready var type_bar: HBoxContainer = $TypeBar
 @onready var enemy_panel: Panel = $EnemyPanel
 @onready var enemy_intent_label: Label = $EnemyPanel/EnemyIntentLabel
-@onready var enemy_label: Label = $EnemyPanel/EnemyLabel
+@onready var enemy_label: Label = $EnemyLabel
+@onready var enemy_vital_bar: Control = $EnemyVitalBar
 @onready var drop_zone: Panel = $DropZone
 @onready var drop_zone_highlight: ColorRect = $DropZone/DropZoneHighlight
 @onready var drop_zone_label: Label = $DropZone/DropZoneLabel
@@ -112,12 +119,14 @@ const ENEMY_DAMAGE_BANNER_FONT_SIZE := 48
 @onready var pile_label: Label = $PileLabel
 @onready var draw_pile_button: Button = $DrawPileButton
 @onready var discard_pile_button: Button = $DiscardPileButton
+@onready var sealed_pile_button: Button = $SealedPileButton
 @onready var pile_grid_panel: Panel = $PileGridPanel
 @onready var pile_grid_title: Label = $PileGridPanel/PileGridTitle
 @onready var pile_grid: GridContainer = $PileGridPanel/PileGridScroll/PileGrid
 @onready var pile_grid_close_button: Button = $PileGridPanel/PileGridCloseButton
 @onready var player_panel: Panel = $PlayerPanel
-@onready var player_label: Label = $PlayerPanel/PlayerLabel
+@onready var player_label: Label = $PlayerLabel
+@onready var player_vital_bar: Control = $PlayerVitalBar
 @onready var hand_container: Control = $HandContainer
 @onready var end_turn_button: Button = $EndTurnButton
 @onready var log_label: Label = $LogLabel
@@ -130,7 +139,11 @@ const ENEMY_DAMAGE_BANNER_FONT_SIZE := 48
 @onready var reward_skip_button: Button = $ResultPanel/RewardSkipButton
 @onready var result_button: Button = $ResultPanel/ResultButton
 @onready var drag_layer: Control = $DragLayer
-@onready var run_label: Label = $RunLabel
+@onready var run_label: Label = $NodeInfoOverlay/RunLabel
+@onready var node_info_overlay: Panel = $NodeInfoOverlay
+@onready var node_info_close_button: Button = $NodeInfoOverlay/NodeInfoCloseButton
+@onready var dev_mode_button: Button = $DevModeButton
+@onready var dev_battle_panel: Panel = $DevBattlePanel
 @onready var map_panel: Panel = $MapPanel
 @onready var map_label: Label = $MapPanel/MapLabel
 @onready var map_node_list: Control = $MapPanel/MapNodeList
@@ -170,6 +183,12 @@ const ENEMY_DAMAGE_BANNER_FONT_SIZE := 48
 @onready var deck_close_button: Button = $DeckPanel/DeckCloseButton
 @onready var menu_return_button: Button = $MenuReturnButton
 @onready var feedback_layer: Control = $FeedbackLayer
+@onready var mana_badge: Panel = $ManaBadge
+@onready var mana_label: Label = $ManaBadge/ManaLabel
+@onready var pause_overlay: Control = $PauseOverlay
+@onready var pause_continue_button: Button = $PauseOverlay/PausePanel/PauseContinueButton
+@onready var pause_map_button: Button = $PauseOverlay/PausePanel/PauseMapButton
+@onready var pause_menu_button: Button = $PauseOverlay/PausePanel/PauseMenuButton
 
 ## 由主菜单注入的本章配置（为空时保持任务1/2/3独立运行行为）。
 @export var configure_run_character: Dictionary = {}
@@ -242,8 +261,14 @@ var _return_anim_count: int = 0
 
 var _battle_ui_hidden: bool = false
 var _battle_ui_visibility: Dictionary = {}
+var dev_mode: bool = false
+var _pause_open: bool = false
+var _enemy_vital_view = null
+var _player_vital_view = null
 var _in_run: bool = false
 var _pending_node_advance: bool = false
+var _victory_pending: bool = false
+var _victory_timer: Timer = null
 ## true：当前节点已完成，地图显示可点击节点，等待玩家选择下一个节点。
 var _awaiting_node_select: bool = false
 var map_nodes: Array[Dictionary] = []
@@ -408,6 +433,139 @@ class CardCostCircle extends Control:
 		draw_circle(c, r, Color(0.11, 0.26, 0.48, 1.0))
 		draw_arc(c, r, 0.0, TAU, 24, Color(0.68, 0.84, 1.0, 1.0), 1.5)
 		draw_string(ThemeDB.fallback_font, Vector2(0, c.y + 4), cost_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 13, Color(0.98, 0.99, 1.0, 1.0))
+
+## 牌堆/弃牌堆/封印堆卡面视图：卡框+插画+名称/费用/稀有度/效果摘要+数量角标。
+## 卡框走 art/frames/frame_{rarity}.png，插画走 art/cards/{id}.png，缺图回退占位绘制。
+class PileCardView extends Control:
+	const CARD_W := 170.0
+	const CARD_H := 238.0
+	const ART_H := 134.0
+	var card_data: Dictionary = {}
+	var art_texture: Texture2D = null
+	var frame_texture: Texture2D = null
+	var count: int = 1
+	var effect_text: String = ""
+	var art_slot: CardArtSlot = null
+	var frame_overlay: CardFrameOverlay = null
+	var cost_circle: CardCostCircle = null
+	var count_label: Label = null
+	var name_label: Label = null
+	var rarity_label: Label = null
+	var effect_label: Label = null
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(CARD_W, CARD_H)
+		size = Vector2(CARD_W, CARD_H)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		art_slot = CardArtSlot.new()
+		add_child(art_slot)
+		frame_overlay = CardFrameOverlay.new()
+		add_child(frame_overlay)
+		cost_circle = CardCostCircle.new()
+		add_child(cost_circle)
+		count_label = Label.new()
+		count_label.name = "PileCardCount"
+		count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		count_label.add_theme_font_size_override("font_size", 16)
+		count_label.add_theme_color_override("font_color", Color(1.0, 0.90, 0.55, 1.0))
+		count_label.add_theme_color_override("font_outline_color", Color(0.06, 0.06, 0.09, 0.98))
+		count_label.add_theme_constant_override("outline_size", 4)
+		count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		add_child(count_label)
+		name_label = Label.new()
+		name_label.name = "PileCardName"
+		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		name_label.add_theme_font_size_override("font_size", 12)
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.clip_text = true
+		add_child(name_label)
+		rarity_label = Label.new()
+		rarity_label.name = "PileCardRarity"
+		rarity_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rarity_label.add_theme_font_size_override("font_size", 10)
+		rarity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rarity_label.clip_text = true
+		add_child(rarity_label)
+		effect_label = Label.new()
+		effect_label.name = "PileCardEffect"
+		effect_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		effect_label.add_theme_font_size_override("font_size", 10)
+		effect_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		effect_label.clip_text = true
+		add_child(effect_label)
+		_layout()
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESIZED:
+			_layout()
+
+	func setup(data: Dictionary, art_tex: Texture2D, frame_tex: Texture2D, cnt: int, eff_text: String) -> void:
+		card_data = data
+		art_texture = art_tex
+		frame_texture = frame_tex
+		count = maxi(1, cnt)
+		effect_text = eff_text
+		var rarity := str(card_data.get("rarity", "common"))
+		if art_slot != null:
+			art_slot.rarity = rarity
+			art_slot.texture = art_texture
+			art_slot.queue_redraw()
+		if frame_overlay != null:
+			frame_overlay.texture = frame_texture
+			frame_overlay.queue_redraw()
+		if cost_circle != null:
+			cost_circle.cost_text = str(card_data.get("cost", "0"))
+			cost_circle.queue_redraw()
+		if count_label != null:
+			count_label.text = "×%d" % count
+		if name_label != null:
+			name_label.text = str(card_data.get("name_cn", ""))
+		if rarity_label != null:
+			rarity_label.text = "%s｜%s" % [rarity, str(card_data.get("type", ""))]
+			if rarity == "rare":
+				rarity_label.add_theme_color_override("font_color", Color(0.72, 0.82, 1.0, 1.0))
+			elif rarity == "legend":
+				rarity_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.42, 1.0))
+			else:
+				rarity_label.add_theme_color_override("font_color", Color(0.80, 0.84, 0.92, 1.0))
+		if effect_label != null:
+			effect_label.text = effect_text
+		tooltip_text = "%s｜%s｜费用 %s｜%s\n%s" % [
+			str(card_data.get("name_cn", "")), rarity,
+			str(card_data.get("cost", "0")), str(card_data.get("type", "")), effect_text
+		]
+		_layout()
+		queue_redraw()
+
+	func _layout() -> void:
+		art_slot.position = Vector2.ZERO
+		art_slot.size = Vector2(CARD_W, ART_H)
+		frame_overlay.position = Vector2.ZERO
+		frame_overlay.size = Vector2(CARD_W, CARD_H)
+		cost_circle.position = Vector2(5, 5)
+		cost_circle.size = Vector2(26, 26)
+		count_label.position = Vector2(96, 5)
+		count_label.size = Vector2(68, 24)
+		name_label.position = Vector2(4, ART_H + 2.0)
+		name_label.size = Vector2(CARD_W - 8.0, 20)
+		rarity_label.position = Vector2(4, ART_H + 22.0)
+		rarity_label.size = Vector2(CARD_W - 8.0, 16)
+		effect_label.position = Vector2(6, ART_H + 39.0)
+		effect_label.size = Vector2(CARD_W - 12.0, CARD_H - ART_H - 43.0)
+
+	func _draw() -> void:
+		var rect := Rect2(Vector2.ZERO, Vector2(CARD_W, CARD_H))
+		draw_rect(rect, Color(0.12, 0.14, 0.20, 1.0), true)
+		var rarity := str(card_data.get("rarity", "common"))
+		var border := Color(0.55, 0.58, 0.66, 1.0)
+		if rarity == "rare":
+			border = Color(0.55, 0.72, 1.0, 1.0)
+		elif rarity == "legend":
+			border = Color(0.98, 0.78, 0.32, 1.0)
+		# 底栏底色保证名称/效果文字在缺卡框时仍清晰可读。
+		draw_rect(Rect2(0, ART_H, CARD_W, CARD_H - ART_H), Color(0.08, 0.10, 0.15, 0.96), true)
+		if frame_texture == null:
+			draw_rect(rect, border, false, 2.0)
 
 ## 2:3 固定槽位卡面：费用圆 / 插画槽 / 名称条 / 类型稀有度色条 / 底部效果文本区。
 class CardView extends Control:
@@ -609,6 +767,59 @@ class ShopCardView extends Button:
 		disabled = bought or at_cap or not affordable
 		modulate = Color(0.55, 0.55, 0.58, 1.0) if bought or at_cap else Color.WHITE
 
+## 布局 v2：固定长度血条（条内中间黑色显示 当前HP/最大HP）+ 按 max_hp 比例的护盾条（上方蓝色数字）。
+class VitalBarView extends Control:
+	const HP_BAR_Y := 2.0
+	const HP_BAR_H := 24.0
+	const WARD_TEXT_Y := 28.0
+	const WARD_BAR_Y := 48.0
+	const WARD_BAR_H := 10.0
+	var unit_name: String = ""
+	var hp_now: int = 0
+	var hp_max: int = 1
+	var ward_value: int = 0
+
+	func _init(unit: String = "") -> void:
+		unit_name = unit
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = Vector2(280, 64)
+
+	func set_values(cur_hp: int, max_hp: int, ward: int) -> void:
+		hp_now = maxi(0, cur_hp)
+		hp_max = maxi(1, max_hp)
+		ward_value = maxi(0, ward)
+		queue_redraw()
+
+	func hp_text_value() -> String:
+		return "%d/%d" % [hp_now, hp_max]
+
+	func ward_bar_width(bar_width: float = -1.0) -> float:
+		var w := size.x if bar_width < 0.0 else bar_width
+		return w * clampf(float(ward_value) / float(maxi(1, hp_max)), 0.0, 1.0)
+
+	func _draw() -> void:
+		var w := maxf(80.0, size.x)
+		var font := ThemeDB.fallback_font
+		var hp_rect := Rect2(0, HP_BAR_Y, w, HP_BAR_H)
+		draw_rect(hp_rect, Color(0.12, 0.13, 0.18, 1.0), true)
+		var hp_ratio := clampf(float(hp_now) / float(hp_max), 0.0, 1.0)
+		if hp_ratio > 0.0:
+			draw_rect(Rect2(0, HP_BAR_Y, w * hp_ratio, HP_BAR_H), Color(0.86, 0.32, 0.30, 1.0), true)
+		draw_rect(hp_rect, Color(0.72, 0.78, 0.88, 1.0), false, 1.0)
+		var hp_text := "%d/%d" % [hp_now, hp_max]
+		var font_h := 14
+		var text_w := font.get_string_size(hp_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_h).x
+		draw_string(font, Vector2((w - text_w) * 0.5, HP_BAR_Y + (HP_BAR_H + font_h) * 0.5 - 3.0),
+			hp_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_h, Color(0.0, 0.0, 0.0, 1.0))
+		var ward_text := "护盾 %d" % ward_value
+		draw_string(font, Vector2(2.0, WARD_TEXT_Y + 13.0), ward_text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.42, 0.78, 1.0, 1.0))
+		draw_rect(Rect2(0, WARD_BAR_Y, w, WARD_BAR_H), Color(0.10, 0.14, 0.22, 1.0), true)
+		var ward_w := ward_bar_width(w)
+		if ward_w > 0.0:
+			draw_rect(Rect2(0, WARD_BAR_Y, ward_w, WARD_BAR_H), Color(0.30, 0.68, 1.0, 1.0), true)
+		draw_rect(Rect2(0, WARD_BAR_Y, w, WARD_BAR_H), Color(0.36, 0.52, 0.72, 1.0), false, 1.0)
+
 
 func _ready() -> void:
 	_load_config()
@@ -631,6 +842,13 @@ func _ready() -> void:
 	rest_upgrade_button.pressed.connect(_begin_rest_upgrade)
 	rest_back_button.pressed.connect(_show_rest_main)
 	event_close_button.pressed.connect(_close_event_panel)
+	node_info_close_button.pressed.connect(func(): node_info_overlay.visible = false)
+	dev_mode_button.pressed.connect(func(): dev_battle_panel.visible = not dev_battle_panel.visible)
+	$DevBattlePanel/DevNormalButton.pressed.connect(func(): _dev_start_battle("normal"))
+	$DevBattlePanel/DevEliteButton.pressed.connect(func(): _dev_start_battle("elite"))
+	$DevBattlePanel/DevBossButton.pressed.connect(func(): _dev_start_battle("boss"))
+	$DevBattlePanel/DevCloseButton.pressed.connect(func(): dev_battle_panel.visible = false)
+	sealed_pile_button.pressed.connect(func(): _open_pile_grid("sealed"))
 	deck_button.pressed.connect(_toggle_deck_panel)
 	deck_close_button.pressed.connect(func(): deck_panel.visible = false)
 	draw_pile_button.pressed.connect(func(): _open_pile_grid("draw"))
@@ -639,12 +857,19 @@ func _ready() -> void:
 	map_close_button.pressed.connect(func(): _toggle_map_overview())
 	menu_return_button.visible = embedded_in_menu
 	menu_return_button.pressed.connect(func(): exit_to_menu.emit())
+	pause_continue_button.pressed.connect(_close_pause_menu)
+	pause_map_button.pressed.connect(_pause_return_to_map)
+	pause_menu_button.pressed.connect(_pause_return_to_menu)
+	pause_overlay.visible = false
+	_build_mana_badge_style()
+	_apply_safe_area_margins()
 	log_label.visible = false
 	log_overlay.visible = false
 	pile_grid_panel.visible = false
 	_build_background_layer()
 	_build_enemy_art_view()
 	_build_extra_art_and_icons()
+	_build_vital_bars()
 	_build_map_layers()
 	start_run()
 
@@ -670,8 +895,8 @@ func _build_enemy_art_view() -> void:
 	_enemy_art_view = EnemyArtView.new()
 	_enemy_art_view.name = "EnemyArt"
 	enemy_panel.add_child(_enemy_art_view)
-	_enemy_art_view.position = Vector2(12, 42)
-	_enemy_art_view.size = Vector2(110, 130)
+	_enemy_art_view.position = Vector2(100, 40)
+	_enemy_art_view.size = Vector2(140, 132)
 	enemy_panel.move_child(_enemy_art_view, 0)
 	_enemy_art_view.queue_redraw()
 
@@ -680,8 +905,8 @@ func _build_extra_art_and_icons() -> void:
 	_player_art_view = EnemyArtView.new()
 	_player_art_view.name = "PlayerArt"
 	player_panel.add_child(_player_art_view)
-	_player_art_view.position = Vector2(8, 8)
-	_player_art_view.size = Vector2(80, 156)
+	_player_art_view.position = Vector2(110, 8)
+	_player_art_view.size = Vector2(120, 140)
 	player_panel.move_child(_player_art_view, 0)
 
 	_intent_icon_rect = TextureRect.new()
@@ -691,7 +916,7 @@ func _build_extra_art_and_icons() -> void:
 	_intent_icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_intent_icon_rect.visible = false
 	enemy_panel.add_child(_intent_icon_rect)
-	_intent_icon_rect.position = Vector2(352, 8)
+	_intent_icon_rect.position = Vector2(276, 6)
 	_intent_icon_rect.size = Vector2(28, 28)
 
 	_summon_art_rect = TextureRect.new()
@@ -701,17 +926,17 @@ func _build_extra_art_and_icons() -> void:
 	_summon_art_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_summon_art_rect.visible = false
 	add_child(_summon_art_rect)
-	_summon_art_rect.position = Vector2(140, 288)
-	_summon_art_rect.size = Vector2(40, 36)
+	_summon_art_rect.position = Vector2(1000, 260)
+	_summon_art_rect.size = Vector2(44, 40)
 	_place_below_popups(_summon_art_rect)
 
 	# 状态数值图标槽：key -> (图标文件名, 相对路径)。缺图时隐藏图标、保留数值文本与原面板文字。
 	var status_keys := ["mana", "ward_stat", "gold", "vulnerable", "attack_down", "burn", "corruption"]
 	for i in status_keys.size():
 		var key: String = status_keys[i]
-		var col := i % 3
-		var row := i / 3
-		var pos := Vector2(140 + col * 92, 210 + row * 25)
+		var col := i % 2
+		var row := i / 2
+		var pos := Vector2(990 + col * 135, 420 + row * 26)
 		var rect := TextureRect.new()
 		rect.name = "Icon_" + key
 		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -729,12 +954,92 @@ func _build_extra_art_and_icons() -> void:
 		lab.text = "--"
 		add_child(lab)
 		lab.position = pos + Vector2(24, -1)
-		lab.size = Vector2(64, 24)
+		lab.size = Vector2(90, 24)
 		_place_below_popups(lab)
 		var rel := UI_ICON_DIR + str(UI_ICON_FILES.get(key, ""))
 		rect.set_meta("icon_key", key)
 		rect.set_meta("icon_path", rel)
 		_ui_icon_slots[key] = {"rect": rect, "label": lab, "path": rel}
+
+## 布局 v2：用代码绘制的血条/护盾条替换占位 Control，放在左侧详细数据区。
+func _build_vital_bars() -> void:
+	_enemy_vital_view = VitalBarView.new("enemy")
+	_enemy_vital_view.name = "EnemyVitalBar"
+	var e_idx := enemy_vital_bar.get_index()
+	remove_child(enemy_vital_bar)
+	enemy_vital_bar.queue_free()
+	add_child(_enemy_vital_view)
+	move_child(_enemy_vital_view, e_idx)
+	enemy_vital_bar = _enemy_vital_view
+	_enemy_vital_view.position = Vector2(16, 228)
+	_enemy_vital_view.size = Vector2(304, 64)
+	_place_below_popups(_enemy_vital_view)
+
+	_player_vital_view = VitalBarView.new("player")
+	_player_vital_view.name = "PlayerVitalBar"
+	var p_idx := player_vital_bar.get_index()
+	remove_child(player_vital_bar)
+	player_vital_bar.queue_free()
+	add_child(_player_vital_view)
+	move_child(_player_vital_view, p_idx)
+	player_vital_bar = _player_vital_view
+	_player_vital_view.position = Vector2(16, 410)
+	_player_vital_view.size = Vector2(304, 64)
+	_place_below_popups(_player_vital_view)
+
+func _update_vital_bars() -> void:
+	if _enemy_vital_view != null:
+		var cur := 0
+		var mx := 1
+		var wd := 0
+		for e in enemies:
+			if int(e["hp"]) > cur or enemies.size() == 1:
+				cur = int(e["hp"])
+				mx = maxi(1, int(e["max_hp"]))
+				wd = int(e["ward"])
+		_enemy_vital_view.set_values(cur, mx, wd)
+	if _player_vital_view != null:
+		_player_vital_view.set_values(int(player.get("hp", 0)), int(player.get("max_hp", 1)), int(player.get("ward", 0)))
+
+## 抽/弃/封印/牌组入口：有图标时 Button.icon 显示图片并保留数量文本；缺图回退文字/色块。
+func _update_pile_icons() -> void:
+	var entries := [
+		[draw_pile_button, "draw_pile", "抽牌堆 %d" % spell_deck.size(), UI_ICON_DIR + "icon_draw_pile.png"],
+		[discard_pile_button, "discard_pile", "弃牌堆 %d" % discard_pile.size(), UI_ICON_DIR + "icon_discard_pile.png"],
+		[deck_button, "deck", "牌组 %d" % run_deck.size(), UI_ICON_DIR + "icon_deck.png"],
+		[sealed_pile_button, "sealed_pile", "封印 %d" % sealed_pile.size(), UI_ICON_DIR + "icon_sealed_pile.png"]
+	]
+	for entry in entries:
+		var btn := entry[0] as Button
+		var key := str(entry[1])
+		var fallback := str(entry[2])
+		var rel := str(entry[3])
+		if btn == null:
+			continue
+		var tex := _ui_icon_texture_for(key)
+		btn.icon = tex
+		btn.expand_icon = tex != null
+		btn.add_theme_constant_override("icon_max_width", 24 if tex != null else 0)
+		btn.text = (" %d" % int(fallback.split(" ")[-1])) if tex != null else fallback
+		btn.tooltip_text = fallback
+		btn.set_meta("icon_key", key)
+		btn.set_meta("icon_path", rel)
+
+func _update_dev_visibility() -> void:
+	dev_mode_button.visible = dev_mode and not _battle_ui_hidden
+	# 旧版顶部“开战：普通/精英/Boss”快捷按钮同属开发者入口，关闭时一并完全隐藏。
+	if type_bar != null:
+		type_bar.visible = dev_mode and not _battle_ui_hidden
+	if not dev_mode and dev_battle_panel.visible:
+		dev_battle_panel.visible = false
+
+func _dev_start_battle(kind: String) -> void:
+	if not dev_mode:
+		return
+	dev_battle_panel.visible = false
+	if node_info_overlay.visible:
+		node_info_overlay.visible = false
+	start_battle(kind, false)
 
 ## 将地图背景层与路径层替换为可绘制的内部类实例（位于地图标题与节点按钮之下）。
 func _build_map_layers() -> void:
@@ -747,6 +1052,8 @@ func _build_map_layers() -> void:
 	map_panel.move_child(bg, bg_idx)
 	map_bg_layer = bg
 	bg.size = map_panel.size
+	if bg.size.x <= 0.0 or bg.size.y <= 0.0:
+		bg.size = Vector2(1280, 720)
 
 	var path := MapPathView.new()
 	path.name = "MapPathLayer"
@@ -757,6 +1064,8 @@ func _build_map_layers() -> void:
 	map_panel.move_child(path, path_idx)
 	map_path_layer = path
 	path.size = map_panel.size
+	if path.size.x <= 0.0 or path.size.y <= 0.0:
+		path.size = Vector2(1280, 720)
 
 func _place_below_popups(node: Node) -> void:
 	## 插到 DeckPanel 之前：保证地图/商店/休息/事件/结算等弹层打开时盖住这些内嵌图标与立绘。
@@ -784,6 +1093,7 @@ func _refresh_enemy_art() -> void:
 
 ## 刷新全部外置图像/UI 绑定（只更新表现层纹理与图标值标签，不改动原战斗文本与数值）。
 func _refresh_visual_bindings() -> void:
+	_update_mana_badge()
 	if _bg_layer != null:
 		_bg_layer.texture = _bg_texture_for(configure_run_chapter)
 		_bg_layer.queue_redraw()
@@ -996,14 +1306,24 @@ func _effect_description(data: Dictionary) -> String:
 func _exe_dir() -> String:
 	return OS.get_executable_path().get_base_dir()
 
-## 外部纹理候选路径（按 rules_assets.md 优先级）：exe 同级 → user:// → res:// 已导入资源。
-func _texture_candidates(rel_path: String) -> Array[String]:
-	var out: Array[String] = [
-		_exe_dir().path_join(rel_path),
-		"user://" + rel_path,
-		"res://" + rel_path
-	]
+## 平台判断：Android 跳过 exe 同级 art/。
+func _is_android() -> bool:
+	return OS.has_feature("android") or OS.get_name() == "Android"
+
+## 纹理候选路径：桌面 exe 同级 → user:// → res://；Android user:// → res://（已导入/打包）。
+func texture_candidates_for_platform(rel_path: String, android: bool) -> Array[String]:
+	var out: Array[String] = []
+	if android:
+		out.append("user://" + rel_path)
+		out.append("res://" + rel_path)
+		return out
+	out.append(_exe_dir().path_join(rel_path))
+	out.append("user://" + rel_path)
+	out.append("res://" + rel_path)
 	return out
+
+func _texture_candidates(rel_path: String) -> Array[String]:
+	return texture_candidates_for_platform(rel_path, _is_android())
 
 ## PNG 魔数（文件头 8 字节）。
 const PNG_MAGIC: Array = [137, 80, 78, 71, 13, 10, 26, 10]
@@ -1073,9 +1393,11 @@ func _optional_texture(rel_path: String, cache: Dictionary) -> Texture2D:
 	for path in _texture_candidates(rel_path):
 		var tex: Texture2D = null
 		if path.begins_with("res://"):
-			# 仅接受已在导入缓存中的资源，避免对未导入 res:// 使用 load()。
+			# 优先使用已导入资源；若为随包原始 PNG 则按字节解码。
 			if ResourceLoader.exists(path):
 				tex = load(path) as Texture2D
+			elif FileAccess.file_exists(path):
+				tex = _load_external_png(path)
 		elif FileAccess.file_exists(path):
 			tex = _load_external_png(path)
 		if tex != null:
@@ -1373,7 +1695,7 @@ func _render_deck_overview() -> void:
 		lines.append("（空）")
 	deck_label.text = "\n".join(lines)
 
-## 打开抽牌堆/弃牌堆网格（按卡牌 id 聚合计数，不按抽牌顺序；只读，不改变牌堆）。
+## 打开抽牌堆/弃牌堆/封印堆卡面视图（按卡牌 id 聚合，不按抽牌顺序；只读，不改变牌堆）。
 func _open_pile_grid(kind: String) -> void:
 	_pile_view_kind = kind
 	_render_pile_grid()
@@ -1382,19 +1704,22 @@ func _open_pile_grid(kind: String) -> void:
 func _render_pile_grid() -> void:
 	if pile_grid == null:
 		return
-	var source: Array[Dictionary] = spell_deck if _pile_view_kind == "draw" else discard_pile
+	var source: Array[Dictionary] = sealed_pile if _pile_view_kind == "sealed" else (spell_deck if _pile_view_kind == "draw" else discard_pile)
 	var counts: Dictionary = {}
-	var names: Dictionary = {}
+	var first_data: Dictionary = {}
 	for inst in source:
 		var data: Dictionary = inst.get("data", {})
 		var cid := str(data.get("id", ""))
+		if cid == "":
+			continue
 		counts[cid] = int(counts.get(cid, 0)) + 1
-		names[cid] = str(data.get("name_cn", cid))
+		if not first_data.has(cid):
+			first_data[cid] = data
 	var ids := counts.keys()
 	ids.sort()
-	pile_grid_title.text = "%s（共 %d 张，按卡牌汇总）" % [
-		"抽牌堆" if _pile_view_kind == "draw" else "弃牌堆", source.size()
-	]
+	var kind_name := "封印堆" if _pile_view_kind == "sealed" else ("抽牌堆" if _pile_view_kind == "draw" else "弃牌堆")
+	pile_grid_title.text = "%s（共 %d 张，按卡牌汇总）" % [kind_name, source.size()]
+	pile_grid.columns = 4
 	_clear_container(pile_grid)
 	if ids.is_empty():
 		var empty := Label.new()
@@ -1402,27 +1727,28 @@ func _render_pile_grid() -> void:
 		pile_grid.add_child(empty)
 		return
 	for cid in ids:
-		var cell := Button.new()
-		cell.custom_minimum_size = Vector2(170, 64)
-		cell.disabled = true
-		cell.add_theme_color_override("font_color", Color(0.94, 0.96, 1.0, 1.0))
-		cell.add_theme_color_override("font_disabled_color", Color(0.94, 0.96, 1.0, 1.0))
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.16, 0.20, 0.29, 1.0)
-		sb.border_color = Color(0.36, 0.45, 0.62, 1.0)
-		sb.set_border_width_all(1)
-		sb.set_corner_radius_all(4)
-		sb.set_content_margin_all(6)
-		cell.add_theme_stylebox_override("disabled", sb)
-		cell.text = "%s\n%s × %d" % [str(cid), str(names[cid]), int(counts[cid])]
-		cell.set_meta("card_id", cid)
+		var data: Dictionary = first_data.get(cid, {})
+		if data.is_empty():
+			data = _find_card_data(str(cid))
+		var rarity := str(data.get("rarity", "common"))
+		var frame_tex := _frame_texture_for(rarity)
+		var art_tex := _art_texture_for(str(cid))
+		var eff_text := _effect_description(data)
+		var cell := PileCardView.new()
+		cell.name = "PileCardView"
+		cell.setup(data, art_tex, frame_tex, int(counts[cid]), eff_text)
+		cell.set_meta("card_id", str(cid))
+		cell.set_meta("id", str(cid))
 		cell.set_meta("card_count", int(counts[cid]))
+		cell.set_meta("frame_loaded", frame_tex != null)
+		cell.set_meta("art_loaded", art_tex != null)
 		pile_grid.add_child(cell)
 
 
 # ---------------- 战斗与状态机 ----------------
 
 func start_battle(enemy_type: String = "", in_run: bool = false) -> void:
+	_cancel_pending_victory()
 	_clear_drag()
 	state = TurnState.PLAYER_TURN
 	turn_index = 0
@@ -1493,7 +1819,7 @@ func _apply_turn_start_random_upgrade() -> void:
 		_upgrade_instance(chosen)
 
 func _end_player_turn() -> void:
-	if state != TurnState.PLAYER_TURN:
+	if state != TurnState.PLAYER_TURN or _is_pause_open():
 		return
 	_clear_drag()
 	for inst in hand_cards:
@@ -1527,7 +1853,7 @@ func _run_enemy_turn() -> void:
 			break
 		if int(e["hp"]) <= 0:
 			continue
-		e["ward"] = 0
+		# 敌人护盾不随回合开始/结束清零，保留直到被伤害打穿。
 		_tick_burn(e, str(e["name_cn"]))
 		if int(e["hp"]) <= 0 or state != TurnState.ENEMY_TURN:
 			continue
@@ -1646,7 +1972,39 @@ func _alive_enemies() -> Array[Dictionary]:
 			alive.append(e)
 	return alive
 
+func _cancel_pending_victory() -> void:
+	_victory_pending = false
+	if _victory_timer != null and is_instance_valid(_victory_timer):
+		_victory_timer.stop()
+		_victory_timer.queue_free()
+	_victory_timer = null
+
+func _schedule_victory_delay() -> void:
+	if _victory_timer != null and is_instance_valid(_victory_timer):
+		_victory_timer.stop()
+		_victory_timer.queue_free()
+	var timer := Timer.new()
+	timer.name = "VictoryDelayTimer"
+	timer.one_shot = true
+	timer.wait_time = WIN_DELAY_SECONDS
+	add_child(timer)
+	_victory_timer = timer
+	timer.timeout.connect(_finish_victory_delay)
+	timer.start()
+
+func _finish_victory_delay() -> void:
+	if not _victory_pending:
+		return
+	_victory_pending = false
+	if _victory_timer != null and is_instance_valid(_victory_timer):
+		_victory_timer.queue_free()
+	_victory_timer = null
+	_on_win()
+	_update_ui()
+
 func _check_battle_end() -> void:
+	if _victory_pending:
+		return
 	if int(player["hp"]) <= 0:
 		state = TurnState.LOSE
 		state_changed.emit(state)
@@ -1659,11 +2017,19 @@ func _check_battle_end() -> void:
 		_log("战斗失败")
 		return
 	if _alive_enemies().is_empty():
-		_on_win()
+		# 先进入 WIN 阻止后续操作，但延迟约 1s 再清场/弹地图/结算，
+		# 保证最后一段伤害飘字完整显示；延迟期间重复调用直接忽略。
+		_victory_pending = true
+		state = TurnState.WIN
+		state_changed.emit(state)
+		_clear_drag()
+		_log("敌人已全部击败，约 %.1f 秒后弹出结算" % WIN_DELAY_SECONDS)
+		_schedule_victory_delay()
 
 func _on_win() -> void:
-	state = TurnState.WIN
-	state_changed.emit(state)
+	if state != TurnState.WIN:
+		state = TurnState.WIN
+		state_changed.emit(state)
 	_clear_drag()
 	_discard_battle_deck()
 	var enemy_type := str(active_enemy.get("type", ""))
@@ -1711,39 +2077,47 @@ func _deal_damage_to_enemy(e: Dictionary, base: int, use_attacker_bonus: bool = 
 		source, str(e["name_cn"]), dmg, blocked,
 		float(e["damage_bonus"]) * 100.0, int(e["vulnerable"])
 	])
+	var anchor := _panel_float_anchor(enemy_panel)
+	if blocked > 0:
+		_spawn_float_text("护盾 -%d" % blocked, anchor + Vector2(0, -26.0), Color(0.42, 0.80, 1.0, 1.0))
 	if dmg > 0:
-		_spawn_float_text("-%d" % dmg, _panel_float_anchor(enemy_panel), Color(1.0, 0.42, 0.42, 1.0))
+		_spawn_float_text("-%d" % dmg, anchor + Vector2(0, 12.0), Color(1.0, 0.42, 0.42, 1.0))
 		_flash_panel(enemy_panel)
 		_play_fx("hit_enemy", enemy_panel)
 		if dmg >= _cfg_int("anim_heavy_damage_threshold", 12):
 			_shake_screen()
 	elif blocked > 0:
-		_spawn_float_text("护盾 -%d" % blocked, _panel_float_anchor(enemy_panel), Color(0.52, 0.80, 1.0, 1.0))
+		_play_fx("hit_enemy", enemy_panel)
 	_check_battle_end()
 
-func _deal_damage_to_player(base: int, source: String, enemy_name: String, attacker: Dictionary = {}, show_center_banner: bool = false) -> void:
+func _deal_damage_to_player(base: int, source: String, enemy_name: String, attacker: Dictionary = {}, _show_center_banner: bool = false) -> void:
 	var dmg := _attack_damage_value(base, attacker, player, true)
 	var blocked := mini(int(player["ward"]), dmg)
 	player["ward"] = int(player["ward"]) - blocked
 	dmg -= blocked
 	player["hp"] = maxi(0, int(player["hp"]) - dmg)
 	_log("%s %s：造成 %d 伤害（护盾抵挡 %d），玩家 HP %d" % [enemy_name, source, dmg, blocked, int(player["hp"])])
+	var anchor := _panel_float_anchor(player_panel)
+	if blocked > 0:
+		# 玩家区仅保留蓝色护盾扣除；全额盾吸收时不显示红血扣血。
+		_spawn_float_text("护盾 -%d" % blocked, anchor + Vector2(0, -26.0), Color(0.42, 0.80, 1.0, 1.0))
 	if dmg > 0:
-		_spawn_float_text("-%d" % dmg, _panel_float_anchor(player_panel), Color(1.0, 0.42, 0.42, 1.0))
-		if show_center_banner:
-			_spawn_center_damage_banner(dmg)
+		# 玩家实际 HP 扣血只在屏幕中下部显示一份放大红字，删除玩家区/立绘旁小红字。
+		_spawn_center_damage_banner(dmg)
 		_flash_panel(player_panel)
 		_play_fx("hit_player", player_panel)
 		if dmg >= _cfg_int("anim_heavy_damage_threshold", 12):
 			_shake_screen()
 	elif blocked > 0:
-		_spawn_float_text("护盾 -%d" % blocked, _panel_float_anchor(player_panel), Color(0.52, 0.80, 1.0, 1.0))
+		_play_fx("hit_player", player_panel)
 	_check_battle_end()
 
 func _apply_self_damage(value: int) -> void:
-	player["hp"] = maxi(0, int(player["hp"]) - maxi(0, value))
-	_log("自损 %d，玩家 HP 变为 %d" % [value, int(player["hp"])])
-	_spawn_float_text("-%d" % maxi(0, value), _panel_float_anchor(player_panel), Color(1.0, 0.42, 0.42, 1.0))
+	var dmg := maxi(0, value)
+	player["hp"] = maxi(0, int(player["hp"]) - dmg)
+	_log("自损 %d，玩家 HP 变为 %d" % [dmg, int(player["hp"])])
+	if dmg > 0:
+		_spawn_center_damage_banner(dmg)
 	_flash_panel(player_panel)
 	_check_battle_end()
 
@@ -1773,9 +2147,12 @@ func _tick_burn(entity: Dictionary, name: String) -> void:
 	entity["burn"] = maxi(0, stacks - 1)
 	_log("%s 灼烧受到 %d 点伤害（剩余 %d 层）" % [name, dmg, int(entity["burn"])])
 	if dmg > 0:
-		var target_panel := player_panel if entity == player else enemy_panel
-		_spawn_float_text("-%d" % dmg, _panel_float_anchor(target_panel), Color(1.0, 0.55, 0.35, 1.0))
-		_flash_panel(target_panel)
+		if entity == player:
+			# 玩家 HP 扣血统一只在屏幕中下部显示放大红字。
+			_spawn_center_damage_banner(dmg)
+		else:
+			_spawn_float_text("-%d" % dmg, _panel_float_anchor(enemy_panel), Color(1.0, 0.55, 0.35, 1.0))
+		_flash_panel(player_panel if entity == player else enemy_panel)
 	_check_battle_end()
 
 func _spawn_summons(count: int) -> void:
@@ -1946,7 +2323,10 @@ func _render_hand() -> void:
 
 ## 悬停 0.1s 放大至 1.12 并上移 40px；移出恢复，不阻塞输入。
 func _on_card_hover(view: CardView, entered: bool) -> void:
-	if drag_card != null or view.dragging or view.returning or state != TurnState.PLAYER_TURN:
+	# 悬停放大仅在桌面鼠标生效，触屏不依赖悬停。
+	if _is_android():
+		return
+	if drag_card != null or view.dragging or view.returning or state != TurnState.PLAYER_TURN or _is_pause_open():
 		return
 	if view.get_parent() != hand_container:
 		return
@@ -1968,16 +2348,35 @@ func _on_card_hover(view: CardView, entered: bool) -> void:
 		)
 
 func begin_drag(view: CardView, _local_pos: Vector2) -> void:
-	if state != TurnState.PLAYER_TURN or drag_card != null:
+	_begin_drag_at(view, get_global_mouse_position())
+
+## 统一起点拖拽逻辑：桌面鼠标使用全局鼠标坐标，触屏使用 ScreenTouch 坐标。
+func _begin_drag_at(view: CardView, start_pos: Vector2) -> void:
+	if _is_pause_open() or state != TurnState.PLAYER_TURN or drag_card != null:
+		return
+	if view == null or view.returning or view.dragging:
+		return
+	if view.get_parent() != hand_container:
 		return
 	drag_card = view
-	drag_start_mouse = get_global_mouse_position()
-	drag_offset = view.get_global_position() - drag_start_mouse
+	drag_start_mouse = start_pos
+	drag_offset = view.get_global_position() - start_pos
 	view.dragging = true
+	view.hovered = false
 	view.reparent(drag_layer)
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	view.global_position = drag_start_mouse + drag_offset
-	_update_drag_target()
+	view.global_position = start_pos + drag_offset
+	_update_drag_target_at(start_pos)
+
+## 触屏命中：返回手牌区坐标下的卡牌视图。
+func _card_view_at(pos: Vector2) -> CardView:
+	for child in hand_container.get_children():
+		var view := child as CardView
+		if view == null or not view.visible or view.returning or view.dragging:
+			continue
+		if view.get_global_rect().has_point(pos):
+			return view
+	return null
 
 ## F11 在全屏与最大化窗口间切换。
 func _toggle_fullscreen() -> void:
@@ -2002,10 +2401,17 @@ func _is_map_shortcut(k: InputEventKey) -> bool:
 func _is_log_shortcut(k: InputEventKey) -> bool:
 	return _is_key_shortcut(k, "log_shortcut_key", "L")
 
+func _is_node_info_shortcut(k: InputEventKey) -> bool:
+	return _is_key_shortcut(k, "node_info_shortcut_key", "N")
+
 func _toggle_log_overlay() -> void:
 	log_overlay.visible = not log_overlay.visible
 	if log_overlay.visible and log_text != null:
 		log_text.text = log_label.text
+
+func _toggle_node_info_overlay() -> void:
+	node_info_overlay.visible = not node_info_overlay.visible
+	_update_run_label()
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey:
@@ -2013,6 +2419,12 @@ func _input(event: InputEvent) -> void:
 		if k.pressed and not k.echo and k.keycode == KEY_F11:
 			_toggle_fullscreen()
 			get_viewport().set_input_as_handled()
+			return
+		if k.pressed and not k.echo and (k.keycode == KEY_ESCAPE or k.physical_keycode == KEY_ESCAPE):
+			_handle_escape()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_pause_open():
 			return
 		var modal_node := shop_panel.visible or event_panel.visible or rest_panel.visible
 		if k.pressed and not k.echo and _is_map_shortcut(k) and not modal_node:
@@ -2026,6 +2438,38 @@ func _input(event: InputEvent) -> void:
 			_toggle_log_overlay()
 			get_viewport().set_input_as_handled()
 			return
+		if k.pressed and not k.echo and _is_node_info_shortcut(k) and not modal_node and not _is_map_shortcut(k) and not _is_log_shortcut(k):
+			_toggle_node_info_overlay()
+			get_viewport().set_input_as_handled()
+			return
+		return
+	if _is_pause_open():
+		# 暂停遮罩打开期间屏蔽拖拽/出牌输入；遮罩按钮由 GUI 正常接收鼠标与触摸。
+		return
+	if event is InputEventScreenTouch:
+		var st := event as InputEventScreenTouch
+		if _touch_input_blocked():
+			return
+		if st.pressed:
+			if drag_card != null or st.index != 0:
+				return
+			var hit := _card_view_at(st.position)
+			if hit != null:
+				_begin_drag_at(hit, st.position)
+				get_viewport().set_input_as_handled()
+		else:
+			if drag_card != null:
+				_finish_drag(st.position)
+				get_viewport().set_input_as_handled()
+		return
+	if event is InputEventScreenDrag:
+		var sd := event as InputEventScreenDrag
+		if drag_card == null or _touch_input_blocked():
+			return
+		drag_card.global_position = sd.position + drag_offset
+		_update_drag_target_at(sd.position)
+		get_viewport().set_input_as_handled()
+		return
 	if map_panel.visible or deck_panel.visible or shop_panel.visible or rest_panel.visible or event_panel.visible:
 		return
 	if drag_card == null:
@@ -2040,6 +2484,175 @@ func _input(event: InputEvent) -> void:
 		if mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
 			var pos: Vector2 = mb.position if mb.position != Vector2.ZERO else get_global_mouse_position()
 			_finish_drag(pos)
+
+func _touch_input_blocked() -> bool:
+	return _is_pause_open() or map_panel.visible or deck_panel.visible or shop_panel.visible or rest_panel.visible or event_panel.visible or pile_grid_panel.visible or result_panel.visible
+
+## ESC / Android 返回键统一处理：优先关闭当前浮层，否则打开暂停菜单，暂停中则继续游戏。
+func _handle_escape() -> void:
+	if _is_pause_open():
+		_close_pause_menu()
+		return
+	if pile_grid_panel != null and pile_grid_panel.visible:
+		pile_grid_panel.visible = false
+		return
+	if deck_panel != null and deck_panel.visible:
+		deck_panel.visible = false
+		return
+	if log_overlay != null and log_overlay.visible:
+		log_overlay.visible = false
+		return
+	if node_info_overlay != null and node_info_overlay.visible:
+		node_info_overlay.visible = false
+		return
+	if map_panel != null and map_panel.visible:
+		map_panel.visible = false
+		return
+	if result_panel != null and result_panel.visible:
+		return
+	_open_pause_menu()
+
+func _is_pause_open() -> bool:
+	return _pause_open and pause_overlay != null and pause_overlay.visible
+
+func _open_pause_menu() -> void:
+	if _is_pause_open() or pause_overlay == null:
+		return
+	_clear_drag()
+	_pause_open = true
+	pause_overlay.visible = true
+	if pause_map_button != null:
+		pause_map_button.disabled = map_nodes.is_empty()
+	_log("暂停菜单已打开")
+
+func _close_pause_menu() -> void:
+	_pause_open = false
+	if pause_overlay != null:
+		pause_overlay.visible = false
+
+## 暂停菜单「返回地图」：保留 run_deck/金币/地图进度/血量，关闭商店/事件/休息并回到当前节点选择。
+func _pause_return_to_map() -> void:
+	_close_pause_menu()
+	_clear_drag()
+	if result_panel != null and result_panel.visible:
+		result_panel.visible = false
+		_clear_result_choices()
+	_hide_node_panels()
+	_awaiting_node_select = run_node_index >= 0 and run_node_index < map_nodes.size()
+	if _awaiting_node_select:
+		_show_node_select_map()
+	elif map_panel != null:
+		map_panel.visible = true
+		_render_map_overview()
+	_log("从暂停菜单返回地图（保留局内牌堆/金币/地图进度/血量）")
+	_update_ui()
+
+func _pause_return_to_menu() -> void:
+	_close_pause_menu()
+	_clear_drag()
+	_set_battle_ui_hidden(false)
+	if shop_panel != null:
+		shop_panel.visible = false
+	if rest_panel != null:
+		rest_panel.visible = false
+	if event_panel != null:
+		event_panel.visible = false
+	if embedded_in_menu:
+		exit_to_menu.emit()
+	elif get_tree() != null:
+		get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if not is_node_ready():
+			return
+		_handle_escape()
+
+## 高对比魔力徽章样式（程序绘制，不依赖任何图片）。
+func _build_mana_badge_style() -> void:
+	if mana_badge == null:
+		return
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.06, 0.10, 0.22, 0.96)
+	sb.border_color = Color(1.0, 0.80, 0.30, 1.0)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(12)
+	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
+	sb.shadow_size = 6
+	mana_badge.add_theme_stylebox_override("panel", sb)
+	if mana_label != null:
+		mana_label.add_theme_font_size_override("font_size", 34)
+		mana_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.62, 1.0))
+		mana_label.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.06, 1.0))
+		mana_label.add_theme_constant_override("outline_size", 6)
+
+func _update_mana_badge() -> void:
+	if mana_label == null or player.is_empty():
+		return
+	var cur := int(player.get("mana", 0))
+	var mx := int(player.get("max_mana", 0))
+	mana_label.text = "魔力 %d/%d" % [cur, mx]
+	var col := Color(1.0, 0.94, 0.62, 1.0) if cur <= mx else Color(1.0, 0.62, 0.32, 1.0)
+	mana_label.add_theme_color_override("font_color", col)
+	if mana_badge != null:
+		mana_badge.tooltip_text = "玩家当前魔力 %d / 最大 %d" % [cur, mx]
+
+## 安全区边距（设计分辨率 1280x720）；无安全区信息或桌面环境返回 0 回退。
+func _safe_area_margins() -> Vector4:
+	if DisplayServer.get_name() == "Headless":
+		return Vector4.ZERO
+	var win := get_window()
+	if win == null:
+		return Vector4.ZERO
+	var win_size := win.size
+	if win_size.x <= 0 or win_size.y <= 0:
+		return Vector4.ZERO
+	var safe := DisplayServer.get_display_safe_area()
+	if safe.size.x <= 0 or safe.size.y <= 0:
+		return Vector4.ZERO
+	var win_pos := win.position
+	var left_px := maxi(0, safe.position.x - win_pos.x)
+	var top_px := maxi(0, safe.position.y - win_pos.y)
+	var right_px := maxi(0, (win_pos.x + win_size.x) - (safe.position.x + safe.size.x))
+	var bottom_px := maxi(0, (win_pos.y + win_size.y) - (safe.position.y + safe.size.y))
+	if left_px == 0 and top_px == 0 and right_px == 0 and bottom_px == 0:
+		return Vector4.ZERO
+	var sx := 1280.0 / float(win_size.x)
+	var sy := 720.0 / float(win_size.y)
+	return Vector4(float(left_px) * sx, float(top_px) * sy, float(right_px) * sx, float(bottom_px) * sy)
+
+## 安全区边距回退应用：仅在存在刘海/圆角安全区时把边角控件向内收。
+func _apply_safe_area_margins() -> void:
+	var margins := _safe_area_margins()
+	if margins == Vector4.ZERO:
+		return
+	var l := margins.x
+	var t := margins.y
+	var r := margins.z
+	var b := margins.w
+	if title_label != null:
+		title_label.offset_left += l
+		title_label.offset_top += t
+	if dev_mode_button != null:
+		dev_mode_button.offset_left += l
+		dev_mode_button.offset_top += t
+	if state_label != null:
+		state_label.offset_right -= r
+	if end_turn_button != null:
+		end_turn_button.offset_right -= r
+		end_turn_button.offset_bottom -= b
+	if menu_return_button != null:
+		menu_return_button.offset_right -= r
+		menu_return_button.offset_bottom -= b
+	if map_close_button != null:
+		map_close_button.offset_right -= r
+		map_close_button.offset_top += t
+	if event_close_button != null:
+		event_close_button.offset_right -= r
+		event_close_button.offset_bottom -= b
+	if shop_exit_button != null:
+		shop_exit_button.offset_right -= r
+		shop_exit_button.offset_bottom -= b
 
 func _drop_target_at(pos: Vector2, target_type: String) -> String:
 	var enemy_hit := enemy_panel.get_global_rect().has_point(pos) or drop_zone.get_global_rect().has_point(pos)
@@ -2184,6 +2797,7 @@ func _spawn_center_damage_banner(dmg: int) -> void:
 		)
 	var lbl := Label.new()
 	lbl.name = "EnemyDamageBanner"
+	lbl.set_meta("damage_banner", true)
 	lbl.text = "-%d" % dmg
 	lbl.add_theme_font_size_override("font_size", ENEMY_DAMAGE_BANNER_FONT_SIZE)
 	lbl.add_theme_color_override("font_color", Color(1.0, 0.28, 0.24, 1.0))
@@ -2212,9 +2826,11 @@ func _battle_ui_nodes() -> Array[Node]:
 		title_label, state_label, type_bar, enemy_panel, _enemy_art_view,
 		enemy_label, enemy_intent_label, _intent_icon_rect, drop_zone,
 		summon_label, _summon_art_rect, draw_pile_button, discard_pile_button,
-		pile_label, player_panel, _player_art_view, player_label, hand_container,
+		sealed_pile_button, pile_label, player_panel, _player_art_view, player_label,
+		enemy_vital_bar, player_vital_bar, hand_container, mana_badge,
 		end_turn_button, menu_return_button, log_label, log_overlay, deck_button,
-		deck_panel, pile_grid_panel, run_label, character_bar, feedback_layer,
+		deck_panel, pile_grid_panel, run_label, node_info_overlay,
+		dev_mode_button, dev_battle_panel, character_bar, feedback_layer,
 		map_panel, result_panel
 	]
 	for n in candidates:
@@ -2329,7 +2945,7 @@ func _shake_screen() -> void:
 	_shake_count += 1
 
 func _finish_drag(drop_pos: Vector2) -> void:
-	if drag_card == null:
+	if drag_card == null or _is_pause_open():
 		return
 	var view := drag_card
 	var inst: Dictionary = view.card
@@ -2491,17 +3107,71 @@ func _hide_node_panels() -> void:
 
 func _build_map_nodes() -> void:
 	map_nodes.clear()
-	var types := _split_list(_cfg_str("map_node_types", ""), ",")
-	var expected := _cfg_int("map_node_count", 10)
-	if types.size() != expected:
-		push_error("map_node_types 数量 %d 与 map_node_count %d 不一致" % [types.size(), expected])
+	var expected := maxi(1, _cfg_int("map_node_count", 10))
+	var fixed_text := _cfg_str("map_fixed_nodes", "").strip_edges()
+	var pool_text := _cfg_str("map_random_pool", "").strip_edges()
+	# 兼容旧配置：若未提供随机化两键，则退回固定 map_node_types。
+	if fixed_text == "" or pool_text == "":
+		var legacy := _split_list(_cfg_str("map_node_types", ""), ",")
+		if legacy.size() != expected:
+			push_error("map_node_types 数量 %d 与 map_node_count %d 不一致" % [legacy.size(), expected])
+			return
+		for i in legacy.size():
+			map_nodes.append({"index": i, "type": legacy[i], "completed": false})
+		if not map_nodes.is_empty() and str(map_nodes.back()["type"]) != "boss":
+			push_warning("最后一个节点不是 boss")
 		return
-	for i in types.size():
+	var types: Array[String] = []
+	types.resize(expected)
+	for i in expected:
+		types[i] = ""
+	# 固定位置：格式 "位置:类型;位置:类型"（位置从 1 开始）。
+	for pair in fixed_text.split(";", false):
+		var parts := str(pair).strip_edges().split(":", false)
+		if parts.size() < 2:
+			continue
+		var pos := int(str(parts[0]).strip_edges()) - 1
+		var node_type := str(parts[1]).strip_edges()
+		if pos >= 0 and pos < expected and node_type != "":
+			types[pos] = node_type
+	# 随机池：格式 "类型:数量;类型:数量"，生成后打乱再依次填入空余位置。
+	var pool: Array[String] = []
+	for pair in pool_text.split(";", false):
+		var parts := str(pair).strip_edges().split(":", false)
+		if parts.size() < 2:
+			continue
+		var pool_type := str(parts[0]).strip_edges()
+		var pool_count := maxi(0, int(str(parts[1]).strip_edges()))
+		for _i in pool_count:
+			pool.append(pool_type)
+	# 使用独立随机源打乱随机池，避免影响战斗抽牌/洗牌的全局随机序列。
+	var map_rng := RandomNumberGenerator.new()
+	map_rng.randomize()
+	for i in range(pool.size() - 1, 0, -1):
+		var j := map_rng.randi_range(0, i)
+		var tmp := pool[i]
+		pool[i] = pool[j]
+		pool[j] = tmp
+	var empty_positions: Array[int] = []
+	for i in expected:
+		if types[i] == "":
+			empty_positions.append(i)
+	if pool.size() != empty_positions.size():
+		push_warning("map_random_pool 数量 %d 与空余位置 %d 不一致" % [pool.size(), empty_positions.size()])
+	var fill_count := mini(pool.size(), empty_positions.size())
+	for i in fill_count:
+		types[empty_positions[i]] = pool[i]
+	for i in empty_positions.size():
+		var fill_pos := empty_positions[i]
+		if types[fill_pos] == "":
+			types[fill_pos] = "normal"
+	for i in expected:
 		map_nodes.append({"index": i, "type": types[i], "completed": false})
 	if not map_nodes.is_empty() and str(map_nodes.back()["type"]) != "boss":
 		push_warning("最后一个节点不是 boss")
 
 func start_run() -> void:
+	_cancel_pending_victory()
 	_clear_drag()
 	_in_run = true
 	_pending_node_advance = false
@@ -3222,6 +3892,10 @@ func _log(line: String) -> void:
 func _update_ui() -> void:
 	_refresh_enemy_art()
 	_refresh_visual_bindings()
+	_update_vital_bars()
+	_update_pile_icons()
+	_update_dev_visibility()
+	_update_mana_badge()
 	state_label.text = "状态：%s｜回合 %d" % [_state_text(), turn_index]
 	end_turn_button.disabled = state != TurnState.PLAYER_TURN
 	player_label.text = "%s｜HP %d/%d\n魔力 %d/%d　护盾 %d\n魔力层数 %d　坚韧 %d\n易伤 %d　虚弱 %d　灼烧 %d　蚀值 %d/%d%s" % [
@@ -3258,8 +3932,6 @@ func _update_ui() -> void:
 	pile_label.text = "封印堆 sealed_pile %d｜手牌 %d｜抽牌堆 %d｜弃牌堆 %d" % [
 		sealed_pile.size(), hand_cards.size(), spell_deck.size(), discard_pile.size()
 	]
-	draw_pile_button.text = "抽牌堆 %d" % spell_deck.size()
-	discard_pile_button.text = "弃牌堆 %d" % discard_pile.size()
 	_update_run_label()
 	if deck_panel.visible:
 		_render_deck_overview()
@@ -3270,9 +3942,12 @@ func _update_run_label() -> void:
 	var cur := "--"
 	if run_node_index >= 0 and run_node_index < map_nodes.size():
 		cur = str(map_nodes[run_node_index]["type"])
-	run_label.text = "%s｜节点 %d/%d：%s｜金币 %d｜牌组 %d｜快捷键 %s 地图" % [
-		str(player.get("name_cn", "")), run_node_index + 1, map_nodes.size(), cur,
-		int(player.get("gold", 0)), run_deck.size(), _cfg_str("map_shortcut_key", "M")
+	run_label.text = "%s｜第%d章：%s\n当前节点 %d/%d：%s\n金币 %d｜本局牌组 %d\n快捷键 %s 地图｜%s 日志｜%s 节点信息" % [
+		str(player.get("name_cn", "")), maxi(1, configure_run_chapter), configure_run_chapter_name,
+		run_node_index + 1, map_nodes.size(), cur,
+		int(player.get("gold", 0)), run_deck.size(),
+		_cfg_str("map_shortcut_key", "M"), _cfg_str("log_shortcut_key", "L"),
+		_cfg_str("node_info_shortcut_key", "N")
 	]
 	if map_panel.visible:
 		_render_map_overview()
