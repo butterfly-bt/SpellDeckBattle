@@ -1,0 +1,703 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/Battle.gd" id="1_battle"]
+
+[node name="Battle" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_battle")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.09, 0.1, 0.14, 1)
+
+[node name="TitleLabel" type="Label" parent="."]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 14.0
+offset_right = 420.0
+offset_bottom = 44.0
+mouse_filter = 2
+text = "最小回合制牌组战斗骨架 · 占位版"
+
+[node name="StateLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -440.0
+offset_top = 14.0
+offset_right = -24.0
+offset_bottom = 44.0
+grow_horizontal = 0
+mouse_filter = 2
+text = "状态：--"
+horizontal_alignment = 2
+
+[node name="TypeBar" type="HBoxContainer" parent="."]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 54.0
+offset_right = 420.0
+offset_bottom = 92.0
+mouse_filter = 2
+
+[node name="EnemyPanel" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 440.0
+offset_top = 70.0
+offset_right = 840.0
+offset_bottom = 250.0
+
+[node name="EnemyIntentLabel" type="Label" parent="EnemyPanel"]
+layout_mode = 1
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 340.0
+offset_bottom = 38.0
+mouse_filter = 2
+text = "下回合意图：--"
+
+[node name="EnemyLabel" type="Label" parent="EnemyPanel"]
+layout_mode = 1
+offset_left = 130.0
+offset_top = 42.0
+offset_right = 388.0
+offset_bottom = 172.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "敌人：--"
+
+[node name="DropZone" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 440.0
+offset_top = 262.0
+offset_right = 840.0
+offset_bottom = 392.0
+
+[node name="DropZoneHighlight" type="ColorRect" parent="DropZone"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.25, 0.75, 0.55, 0.22)
+modulate = Color(1, 1, 1, 0)
+
+[node name="DropZoneLabel" type="Label" parent="DropZone"]
+layout_mode = 1
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 388.0
+offset_bottom = 118.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text = "拖拽出牌区\n将手牌拖到敌人区域或此区域打出"
+
+[node name="SummonLabel" type="Label" parent="."]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 330.0
+offset_right = 420.0
+offset_bottom = 392.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "召唤物：--"
+
+[node name="DrawPileButton" type="Button" parent="."]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 398.0
+offset_right = 152.0
+offset_bottom = 430.0
+text = "抽牌堆 0"
+
+[node name="DiscardPileButton" type="Button" parent="."]
+layout_mode = 1
+offset_left = 160.0
+offset_top = 398.0
+offset_right = 288.0
+offset_bottom = 430.0
+text = "弃牌堆 0"
+
+[node name="PileLabel" type="Label" parent="."]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 432.0
+offset_right = 420.0
+offset_bottom = 466.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "牌堆：--"
+
+[node name="PlayerPanel" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 474.0
+offset_right = 330.0
+offset_bottom = 664.0
+
+[node name="PlayerLabel" type="Label" parent="PlayerPanel"]
+layout_mode = 1
+offset_left = 96.0
+offset_top = 8.0
+offset_right = 300.0
+offset_bottom = 182.0
+mouse_filter = 2
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 12
+text = "玩家：--"
+
+[node name="HandContainer" type="Control" parent="."]
+layout_mode = 1
+offset_left = 348.0
+offset_top = 474.0
+offset_right = 942.0
+offset_bottom = 664.0
+mouse_filter = 2
+
+[node name="EndTurnButton" type="Button" parent="."]
+layout_mode = 1
+offset_left = 960.0
+offset_top = 558.0
+offset_right = 1156.0
+offset_bottom = 608.0
+text = "结束回合"
+
+[node name="MenuReturnButton" type="Button" parent="."]
+layout_mode = 1
+offset_left = 960.0
+offset_top = 618.0
+offset_right = 1156.0
+offset_bottom = 664.0
+text = "返回主菜单"
+visible = false
+
+[node name="LogLabel" type="Label" parent="."]
+visible = false
+layout_mode = 1
+offset_left = 864.0
+offset_top = 112.0
+offset_right = 1256.0
+offset_bottom = 392.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "战斗日志："
+
+[node name="ResultPanel" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 320.0
+offset_top = 120.0
+offset_right = 960.0
+offset_bottom = 560.0
+visible = false
+
+[node name="ResultLabel" type="Label" parent="ResultPanel"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 620.0
+offset_bottom = 150.0
+mouse_filter = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+text = "胜负结算"
+
+[node name="RewardChoices" type="HBoxContainer" parent="ResultPanel"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 180.0
+offset_right = 620.0
+offset_bottom = 320.0
+alignment = 1
+
+[node name="RewardSkipButton" type="Button" parent="ResultPanel"]
+layout_mode = 1
+offset_left = 220.0
+offset_top = 340.0
+offset_right = 420.0
+offset_bottom = 386.0
+text = "跳过卡牌奖励"
+visible = false
+
+[node name="ResultButton" type="Button" parent="ResultPanel"]
+layout_mode = 1
+offset_left = 220.0
+offset_top = 400.0
+offset_right = 420.0
+offset_bottom = 446.0
+text = "返回主菜单（占位）"
+
+[node name="DragLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RunLabel" type="Label" parent="."]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 98.0
+offset_right = 420.0
+offset_bottom = 128.0
+mouse_filter = 2
+text = "节点：--"
+
+[node name="CharacterBar" type="HBoxContainer" parent="."]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 132.0
+offset_right = 420.0
+offset_bottom = 166.0
+mouse_filter = 2
+
+[node name="DeckButton" type="Button" parent="."]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 172.0
+offset_right = 210.0
+offset_bottom = 206.0
+text = "查看本局牌组"
+
+[node name="DeckPanel" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 260.0
+offset_top = 90.0
+offset_right = 1020.0
+offset_bottom = 650.0
+visible = false
+
+[node name="DeckTitleLabel" type="Label" parent="DeckPanel"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 720.0
+offset_bottom = 56.0
+mouse_filter = 2
+text = "本局牌组（run_deck）"
+
+[node name="DeckLabel" type="Label" parent="DeckPanel"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 66.0
+offset_right = 740.0
+offset_bottom = 510.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "牌组：--"
+
+[node name="DeckCloseButton" type="Button" parent="DeckPanel"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 520.0
+offset_right = 220.0
+offset_bottom = 566.0
+text = "关闭牌组"
+
+[node name="MapPanel" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
+visible = false
+
+[node name="MapBgLayer" type="Control" parent="MapPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MapPathLayer" type="Control" parent="MapPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MapTitleLabel" type="Label" parent="MapPanel"]
+layout_mode = 1
+offset_left = 40.0
+offset_top = 16.0
+offset_right = 1000.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 24
+text = "地图"
+
+[node name="MapCloseButton" type="Button" parent="MapPanel"]
+layout_mode = 1
+offset_left = 1080.0
+offset_top = 18.0
+offset_right = 1240.0
+offset_bottom = 58.0
+text = "关闭地图"
+
+[node name="MapLabel" type="Label" parent="MapPanel"]
+layout_mode = 1
+offset_left = 40.0
+offset_top = 66.0
+offset_right = 1240.0
+offset_bottom = 108.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "地图：--"
+
+[node name="MapNodeList" type="Control" parent="MapPanel"]
+layout_mode = 1
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
+
+[node name="ShopPanel" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
+visible = false
+
+[node name="ShopTitleLabel" type="Label" parent="ShopPanel"]
+layout_mode = 1
+offset_left = 40.0
+offset_top = 20.0
+offset_right = 1240.0
+offset_bottom = 68.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 26
+text = "商店"
+
+[node name="ShopGoldBadge" type="ColorRect" parent="ShopPanel"]
+layout_mode = 1
+offset_left = 40.0
+offset_top = 78.0
+offset_right = 74.0
+offset_bottom = 112.0
+mouse_filter = 2
+color = Color(0.92, 0.72, 0.22, 1)
+
+[node name="ShopGoldIcon" type="TextureRect" parent="ShopPanel"]
+layout_mode = 1
+offset_left = 40.0
+offset_top = 78.0
+offset_right = 74.0
+offset_bottom = 112.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ShopGoldLabel" type="Label" parent="ShopPanel"]
+layout_mode = 1
+offset_left = 84.0
+offset_top = 78.0
+offset_right = 320.0
+offset_bottom = 112.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 18
+text = "金币 0"
+
+[node name="ShopLabel" type="Label" parent="ShopPanel"]
+layout_mode = 1
+offset_left = 330.0
+offset_top = 76.0
+offset_right = 1240.0
+offset_bottom = 138.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "商店：--"
+
+[node name="ShopCards" type="HBoxContainer" parent="ShopPanel"]
+layout_mode = 1
+offset_left = 40.0
+offset_top = 150.0
+offset_right = 1240.0
+offset_bottom = 392.0
+alignment = 1
+mouse_filter = 2
+
+[node name="ShopRefreshButton" type="Button" parent="ShopPanel"]
+layout_mode = 1
+offset_left = 40.0
+offset_top = 408.0
+offset_right = 260.0
+offset_bottom = 458.0
+text = "刷新"
+
+[node name="ShopDeleteButton" type="Button" parent="ShopPanel"]
+layout_mode = 1
+offset_left = 280.0
+offset_top = 408.0
+offset_right = 500.0
+offset_bottom = 458.0
+text = "删牌"
+
+[node name="ShopPotionButton" type="Button" parent="ShopPanel"]
+layout_mode = 1
+offset_left = 520.0
+offset_top = 408.0
+offset_right = 780.0
+offset_bottom = 458.0
+text = "购买魔药"
+
+[node name="ShopExitButton" type="Button" parent="ShopPanel"]
+layout_mode = 1
+offset_left = 1040.0
+offset_top = 408.0
+offset_right = 1240.0
+offset_bottom = 458.0
+text = "退出商店"
+
+[node name="ShopChoiceList" type="VBoxContainer" parent="ShopPanel"]
+layout_mode = 1
+offset_left = 40.0
+offset_top = 472.0
+offset_right = 1240.0
+offset_bottom = 640.0
+mouse_filter = 2
+
+[node name="ShopBackButton" type="Button" parent="ShopPanel"]
+layout_mode = 1
+offset_left = 40.0
+offset_top = 652.0
+offset_right = 240.0
+offset_bottom = 700.0
+text = "返回商店"
+visible = false
+
+[node name="RestPanel" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 260.0
+offset_top = 120.0
+offset_right = 1020.0
+offset_bottom = 660.0
+visible = false
+
+[node name="RestTitleLabel" type="Label" parent="RestPanel"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 720.0
+offset_bottom = 56.0
+mouse_filter = 2
+text = "休息"
+
+[node name="RestLabel" type="Label" parent="RestPanel"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 66.0
+offset_right = 720.0
+offset_bottom = 130.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "二选一：回复生命或升级一张牌"
+
+[node name="RestHealButton" type="Button" parent="RestPanel"]
+layout_mode = 1
+offset_left = 60.0
+offset_top = 150.0
+offset_right = 340.0
+offset_bottom = 210.0
+text = "回复最大生命 25%"
+
+[node name="RestUpgradeButton" type="Button" parent="RestPanel"]
+layout_mode = 1
+offset_left = 420.0
+offset_top = 150.0
+offset_right = 700.0
+offset_bottom = 210.0
+text = "升级一张牌"
+
+[node name="RestChoices" type="ScrollContainer" parent="RestPanel"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 230.0
+offset_right = 720.0
+offset_bottom = 600.0
+horizontal_scroll_mode = 0
+
+[node name="RestList" type="VBoxContainer" parent="RestPanel/RestChoices"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RestBackButton" type="Button" parent="RestPanel"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 610.0
+offset_right = 220.0
+offset_bottom = 650.0
+text = "返回"
+visible = false
+
+[node name="EventPanel" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
+visible = false
+
+[node name="EventTitleLabel" type="Label" parent="EventPanel"]
+layout_mode = 1
+offset_left = 80.0
+offset_top = 80.0
+offset_right = 1200.0
+offset_bottom = 140.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text = "事件占位"
+
+[node name="EventLabel" type="Label" parent="EventPanel"]
+layout_mode = 1
+offset_left = 80.0
+offset_top = 160.0
+offset_right = 1200.0
+offset_bottom = 260.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "背景故事留空"
+
+[node name="EventOptions" type="VBoxContainer" parent="EventPanel"]
+layout_mode = 1
+offset_left = 340.0
+offset_top = 290.0
+offset_right = 940.0
+offset_bottom = 520.0
+mouse_filter = 2
+
+[node name="EventCloseButton" type="Button" parent="EventPanel"]
+layout_mode = 1
+offset_left = 1020.0
+offset_top = 636.0
+offset_right = 1240.0
+offset_bottom = 686.0
+text = "关闭事件"
+
+[node name="LogOverlay" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+offset_left = 850.0
+offset_top = 54.0
+offset_right = 1260.0
+offset_bottom = 408.0
+
+[node name="LogOverlayBackdrop" type="ColorRect" parent="LogOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.09, 0.11, 0.16, 1)
+
+[node name="LogOverlayTitle" type="Label" parent="LogOverlay"]
+layout_mode = 1
+offset_left = 12.0
+offset_top = 6.0
+offset_right = 380.0
+offset_bottom = 34.0
+mouse_filter = 2
+text = "战斗日志（按 L 关闭）"
+
+[node name="LogScroll" type="ScrollContainer" parent="LogOverlay"]
+layout_mode = 1
+offset_left = 12.0
+offset_top = 36.0
+offset_right = 398.0
+offset_bottom = 344.0
+horizontal_scroll_mode = 0
+
+[node name="LogText" type="Label" parent="LogOverlay/LogScroll"]
+custom_minimum_size = Vector2(370, 0)
+layout_mode = 1
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 370.0
+offset_bottom = 360.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "战斗日志："
+
+[node name="PileGridPanel" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+offset_left = 220.0
+offset_top = 70.0
+offset_right = 1060.0
+offset_bottom = 640.0
+
+[node name="PileGridBackdrop" type="ColorRect" parent="PileGridPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.09, 0.11, 0.16, 1)
+
+[node name="PileGridTitle" type="Label" parent="PileGridPanel"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 12.0
+offset_right = 780.0
+offset_bottom = 52.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 20
+text = "牌堆"
+
+[node name="PileGridScroll" type="ScrollContainer" parent="PileGridPanel"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 60.0
+offset_right = 820.0
+offset_bottom = 520.0
+
+[node name="PileGrid" type="GridContainer" parent="PileGridPanel/PileGridScroll"]
+custom_minimum_size = Vector2(780, 0)
+layout_mode = 1
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 780.0
+offset_bottom = 440.0
+columns = 3
+
+[node name="PileGridCloseButton" type="Button" parent="PileGridPanel"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 532.0
+offset_right = 220.0
+offset_bottom = 576.0
+text = "关闭"
+
+[node name="FeedbackLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

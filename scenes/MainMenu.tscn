@@ -1,0 +1,311 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/MainMenu.gd" id="1_menu"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.08, 0.09, 0.13, 1)
+
+[node name="TitleLabel" type="Label" parent="."]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 14.0
+offset_right = 640.0
+offset_bottom = 48.0
+mouse_filter = 2
+text = "秘纹牌阵 · 原创卡牌战斗原型"
+
+[node name="MainMenuPanel" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 360.0
+offset_top = 120.0
+offset_right = 920.0
+offset_bottom = 600.0
+
+[node name="MenuHintLabel" type="Label" parent="MainMenuPanel"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 520.0
+offset_bottom = 80.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "选择入口开始本局挑战"
+
+[node name="StartButton" type="Button" parent="MainMenuPanel"]
+layout_mode = 1
+offset_left = 160.0
+offset_top = 110.0
+offset_right = 400.0
+offset_bottom = 158.0
+text = "开始游戏"
+
+[node name="ContinueButton" type="Button" parent="MainMenuPanel"]
+layout_mode = 1
+offset_left = 160.0
+offset_top = 172.0
+offset_right = 400.0
+offset_bottom = 220.0
+text = "继续游戏"
+disabled = true
+
+[node name="CodexButton" type="Button" parent="MainMenuPanel"]
+layout_mode = 1
+offset_left = 160.0
+offset_top = 234.0
+offset_right = 400.0
+offset_bottom = 282.0
+text = "图鉴"
+
+[node name="SettingsButton" type="Button" parent="MainMenuPanel"]
+layout_mode = 1
+offset_left = 160.0
+offset_top = 296.0
+offset_right = 400.0
+offset_bottom = 344.0
+text = "设置"
+
+[node name="QuitButton" type="Button" parent="MainMenuPanel"]
+layout_mode = 1
+offset_left = 160.0
+offset_top = 358.0
+offset_right = 400.0
+offset_bottom = 406.0
+text = "退出游戏"
+
+[node name="CharacterPanel" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 260.0
+offset_top = 90.0
+offset_right = 1020.0
+offset_bottom = 630.0
+visible = false
+
+[node name="CharacterTitleLabel" type="Label" parent="CharacterPanel"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 720.0
+offset_bottom = 56.0
+mouse_filter = 2
+text = "角色选择"
+
+[node name="CharacterInfoLabel" type="Label" parent="CharacterPanel"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 62.0
+offset_right = 720.0
+offset_bottom = 110.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "角色：--"
+
+[node name="CharacterChoices" type="VBoxContainer" parent="CharacterPanel"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 124.0
+offset_right = 736.0
+offset_bottom = 400.0
+mouse_filter = 2
+
+[node name="CharacterBackButton" type="Button" parent="CharacterPanel"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 480.0
+offset_right = 220.0
+offset_bottom = 526.0
+text = "返回主菜单"
+
+[node name="ChapterPanel" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 260.0
+offset_top = 70.0
+offset_right = 1020.0
+offset_bottom = 650.0
+visible = false
+
+[node name="ChapterTitleLabel" type="Label" parent="ChapterPanel"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 14.0
+offset_right = 720.0
+offset_bottom = 54.0
+mouse_filter = 2
+text = "章节选择"
+
+[node name="ChapterInfoLabel" type="Label" parent="ChapterPanel"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 58.0
+offset_right = 720.0
+offset_bottom = 100.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "章节：--"
+
+[node name="ChapterHintLabel" type="Label" parent="ChapterPanel"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 104.0
+offset_right = 720.0
+offset_bottom = 144.0
+mouse_filter = 2
+autowrap_mode = 3
+text = "--"
+
+[node name="ChapterChoices" type="VBoxContainer" parent="ChapterPanel"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 152.0
+offset_right = 736.0
+offset_bottom = 500.0
+mouse_filter = 2
+
+[node name="ChapterBackButton" type="Button" parent="ChapterPanel"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 520.0
+offset_right = 220.0
+offset_bottom = 566.0
+text = "返回主菜单"
+
+[node name="CodexPanel" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 360.0
+offset_top = 160.0
+offset_right = 920.0
+offset_bottom = 540.0
+visible = false
+
+[node name="CodexLabel" type="Label" parent="CodexPanel"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 40.0
+offset_right = 520.0
+offset_bottom = 200.0
+mouse_filter = 2
+horizontal_alignment = 1
+text = "图鉴占位"
+
+[node name="CodexCloseButton" type="Button" parent="CodexPanel"]
+layout_mode = 1
+offset_left = 200.0
+offset_top = 280.0
+offset_right = 360.0
+offset_bottom = 326.0
+text = "关闭"
+
+[node name="SettingsPanel" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 360.0
+offset_top = 160.0
+offset_right = 920.0
+offset_bottom = 540.0
+visible = false
+
+[node name="SettingsLabel" type="Label" parent="SettingsPanel"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 536.0
+offset_bottom = 72.0
+mouse_filter = 2
+horizontal_alignment = 1
+text = "设置占位"
+
+[node name="SettingsSaveLabel" type="Label" parent="SettingsPanel"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 92.0
+offset_right = 536.0
+offset_bottom = 168.0
+mouse_filter = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+text = "存档：未加载"
+
+[node name="ResetSaveButton" type="Button" parent="SettingsPanel"]
+layout_mode = 1
+offset_left = 100.0
+offset_top = 210.0
+offset_right = 260.0
+offset_bottom = 256.0
+text = "重置存档"
+
+[node name="SettingsCloseButton" type="Button" parent="SettingsPanel"]
+layout_mode = 1
+offset_left = 300.0
+offset_top = 210.0
+offset_right = 460.0
+offset_bottom = 256.0
+text = "关闭"
+
+[node name="ResultPanel" type="Panel" parent="."]
+layout_mode = 1
+offset_left = 300.0
+offset_top = 160.0
+offset_right = 980.0
+offset_bottom = 560.0
+visible = false
+
+[node name="ResultTitleLabel" type="Label" parent="ResultPanel"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 640.0
+offset_bottom = 64.0
+mouse_filter = 2
+horizontal_alignment = 1
+text = "章节结算"
+
+[node name="ResultLabel" type="Label" parent="ResultPanel"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 80.0
+offset_right = 656.0
+offset_bottom = 250.0
+mouse_filter = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+text = "章节结果占位"
+
+[node name="ResultChaptersButton" type="Button" parent="ResultPanel"]
+layout_mode = 1
+offset_left = 80.0
+offset_top = 290.0
+offset_right = 300.0
+offset_bottom = 338.0
+text = "返回章节选择"
+
+[node name="ResultMenuButton" type="Button" parent="ResultPanel"]
+layout_mode = 1
+offset_left = 380.0
+offset_top = 290.0
+offset_right = 600.0
+offset_bottom = 338.0
+text = "返回主菜单"
+
+[node name="BattleHost" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+visible = false

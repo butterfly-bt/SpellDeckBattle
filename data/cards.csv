@@ -1,0 +1,19 @@
+id,name_cn,name_en,type,cost,target,rarity,effects,tags,limit,upgrade,upgrade_step,max_copies
+dmg_common_01,火花打击,Spark Strike,attack,1,enemy,common,"damage:6","","","damage:8","",5
+ward_common_01,屏障护体,Scutum Corporis,defense,1,self,common,"ward:8","defense","","ward:11","",5
+disarm_common_01,缴械令,Expulsio Armorum,attack_control,1,enemy,common,"disarm:1","control","","disarm:1;draw:1","",2
+dmg_zero_01,迟滞阻路,Mora Obstans,attack,0,enemy,common,"damage:3","","","damage:5","",2
+draw_common_01,召物近手,Voca Ad Manum,aux,1,self,common,"draw:2","draw","","draw:3","",2
+heal_common_01,轻伤弥合,Vulnus Minor Sanans,aux,1,self,common,"heal:5","heal","","heal:8","",2
+burn_common_01,烛火裂影,Flamma Candelae,attack,2,enemy,common,"damage:10;attack_down:1","fire","","damage:13;attack_down:1","",2
+fort_common_01,风铃示警,Ventus Campanula,aux,2,self,common,"fortitude:4","buff","","fortitude:5","",2
+vuln_common_01,碎砾爆射,Lapis Impetus,control,2,enemy,common,"vulnerable:2;damage:4","control","","vulnerable:2;damage:6","",2
+fort_ward_common_01,辉鳞护体,Squama Splendens,defense,2,self,common,"fortitude:2;ward:12","defense","","fortitude:2;ward:16","",2
+dmg_common_02,炽焰喷涌,Ignis Eructans,attack,3,enemy,common,"damage:18","fire","","damage:23","",2
+summon_common_01,石像活化,Statua Animata,summon,3,self,common,"summon:1","summon","","summon:2","",2
+dmg_rare_01,裂解切割,Scissio Dissolvens,attack,2,enemy,rare,"damage:8;damage:8","","","damage:10;damage:10","",2
+mana_rare_01,星尘导向,Pulvis Stellae Dux,aux,0,self,rare,"draw:1;mana:3","buff,draw","","draw:2;mana:4","",2
+heal_rare_01,霜纹凝息,Gelu Crystallinum,attack,3,enemy,rare,"damage:24;heal:2","","","damage:30;heal:3","",2
+corruption_legend_01,裂痛蚀魂,Dolor Internus,curse,3,enemy,legend,"corruption:2;damage:30","curse,legend,sealed,repeat_upgrade","1","corruption:2;damage:36","damage:6",1
+dmg_legend_01,终息绝命,Finis Vitalis,attack,4,enemy,legend,"corruption:3;vulnerable:1;damage:42","legend,sealed,repeat_upgrade","1","corruption:3;vulnerable:2;damage:48","damage:6",1
+fort_legend_01,银兽护心,Custos Argenteus,defense,3,self,legend,"ward:12;heal:12;fortitude:3","defense,legend,repeat_upgrade","","ward:16;heal:16;fortitude:4","ward:4;heal:4",1

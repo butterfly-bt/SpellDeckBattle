@@ -1,0 +1,12 @@
+# Godot 4 生成目录
+.godot/
+*.translation
+
+# 本地构建输出
+build/
+export/
+
+# 本地运行产物
+*.log
+*.tmp
+saves/save.json

@@ -1,0 +1,109 @@
+# SpellDeckBattle · 秘纹牌阵
+
+一款基于 **Godot 4.3** 的回合制卡牌构筑战斗游戏：三选一角色、可成长牌组、章节地图、商店/事件/休息节点、按意图行动的敌怪 AI，以及全量可外置替换的立绘 / 背景 / 图标 / 特效美术槽位。
+
+> 本仓库为项目归档仓库：**Release 二进制齐全（v1.1 – v1.5），源码按版本选择性开放（v1.3、v1.5）**。源码未开放的版本只提供 Release 安装包，不提供源码压缩包，详见下方「版本与源码开放策略」。
+
+---
+
+## 一、下载与游玩
+
+前往 [Releases](https://github.com/butterfly-bt/SpellDeckBattle/releases) 下载对应版本：
+
+| 版本 | 代号 | 平台 | 源码 | Release 附件 |
+| --- | --- | --- | --- | --- |
+| v1.5 | 商店事件全屏与伤害强化 | Windows x64 | ✅ 已开放（tag `v1.5` / `main`） | `SpellDeckBattle_v1.5_商店事件全屏与伤害强化_Windows.zip`、`SpellDeckBattle_source_v1.5.zip` |
+| v1.4 | UI打磨与敌怪AI | Windows x64 | ❌ 仅 Release | `SpellDeckBattle_v1.4_UI打磨与敌怪AI_Windows.zip` |
+| v1.3 | 全量图像绑定 | Windows x64 | ✅ 已开放（tag `v1.3`） | `SpellDeckBattle_v1.3_全量图像绑定_Windows.zip`、`SpellDeckBattle_source_v1.3.zip` |
+| v1.2 | 背景立绘版 | Android（arm64-v8a） | ❌ 仅 Release | `SpellDeckBattle_v1.2_背景立绘版_Android.apk` |
+| v1.1 | 反馈修复版 | Windows x64 | ❌ 仅 Release | `SpellDeckBattle_v1.1_反馈修复版_Windows.zip` |
+
+**Windows 运行方式**：完整解压 zip 后双击 `SpellDeckBattle.exe`（须与 `SpellDeckBattle.pck` 同目录，`art/`、`saves/` 为外置资源与便携存档目录）。
+
+**Android**：v1.2 为首个 Android 安装包（包名 `com.spelldeck.battle`，minSdk 21 / targetSdk 34，arm64-v8a，debug 签名）；该包未在真机/模拟器上做运行验证，建议安装后先测主菜单与第一章。
+
+### 快捷键
+
+| 按键 | 功能 |
+| --- | --- |
+| `F11` | 全屏 / 窗口化切换（v1.1 起启动即全屏） |
+| `M` | 打开 / 关闭全屏垂直地图（v1.4 起） |
+| `L` | 打开 / 关闭可滚动战斗日志浮层（v1.4 起） |
+| `N` | 打开 / 关闭节点信息小窗口（v1.6 文档记录，当前归档最高版本为 v1.5） |
+
+### 核心玩法速览
+
+- **角色**：维克托 / 奥菲莉亚 / 塞巴斯蒂安，各自拥有独立初始牌组、初始金币与被动。
+- **牌组**：攻击（火花打击等）、防御（屏障护体）、控制（缴械令、迟滞阻路）、辅助（召物近手、轻伤弥合）、火系等；分普通 / 稀有 / 传奇三档稀有度，胜利后可获得金币与选牌奖励（精英保底稀有，Boss 保底传奇）。
+- **战斗**：拖拽出牌；`ward` 护盾抵挡敌怪攻击（玩家护盾在敌方回合生效，下一玩家回合开始清零）；`channeling` 蓄力可被 `disarm` / `stun` 打断并触发打断增伤；状态含易伤、虚弱、灼烧、蚀值、召唤物等。
+- **节点**：普通战、事件、精英、休息（可滚动升级列表）、商店（卡牌 / 魔药 / 删牌，金币实时刷新）、Boss；地图为 10 节点自底向上的全屏垂直路径。
+- **数值全数据驱动**：角色、卡牌、敌人、全局参数分别位于 `data/characters.csv`、`data/cards.csv`、`data/enemies.csv`、`data/config.csv`，新增内容只需加行，不改代码。
+- **美术全量外置**：`art/bg` `art/frames` `art/cards` `art/characters` `art/enemies` `art/ui` `art/map` `art/fx` 共八类槽位，读取顺序 `exe 同级 art/ → user://art/ → 包内 res://art/ → 程序化占位`，缺图 / 坏图自动回退不报错。
+
+完整规则文档见 [`docs/rules.md`](docs/rules.md)、[`docs/rules_assets.md`](docs/rules_assets.md)、[`docs/rules_map.md`](docs/rules_map.md) 等。
+
+---
+
+## 二、版本与源码开放策略
+
+1. **Release 二进制**：v1.1、v1.2、v1.3、v1.4、v1.5 均提供 Release 附件；v1.0 未单独留存二进制（已被 v1.1 覆盖），v1.6 在迭代清单中有记录但本次归档未提供其安装包。
+2. **源码开放版本**：仅 `v1.3` 与 `v1.5`。
+   - `main` 分支 = **v1.5 源码**（当前最新开放源码版本）。
+   - tag `v1.5` = 与 `main` 相同的 v1.5 源码。
+   - tag `v1.3` = v1.3 源码快照（独立提交历史，与 `main` 无共同祖先，便于单独检出）。
+3. **源码未开放版本（v1.1 / v1.2 / v1.4）**：只发布 Release 二进制，不提供源码分支或源码压缩包。对应 tag（`v1.1`、`v1.2`、`v1.4`）仅包含一份说明文件 `RELEASE_ONLY.md`，因此 GitHub Release 页面自动生成的 “Source code (zip/tar.gz)” 也不含任何游戏源码。
+4. **v1.2 说明**：v1.2 的 Windows 安装包在归档时未单独留存，当前 v1.2 Release 提供的是官方 Android 安装包（APK，MD5 `f349280d813045977f410638c4829cc3`，与迭代清单一致）。同名文件 `SpellDeckBattle_windows v1.2 .zip` 经 MD5 校验实际为 v1.3 构建（`908b046a…`），未按 v1.2 发布。
+
+---
+
+## 三、从源码运行 / 构建（以 v1.5 为例）
+
+环境要求：**Godot 4.3**（GL Compatibility 渲染，Windows 导出模板 / Android 导出模板按需安装）。
+
+1. 用 Godot 4.3 导入仓库根目录的 `project.godot`（主场景 `res://scenes/MainMenu.tscn`）。
+2. 直接运行即可试玩；项目分辨率 1280×720、`canvas_items` 拉伸、启动全屏。
+3. 导出：`export_presets.cfg` 已内置两个预设
+   - `Windows Desktop` → `build/windows/SpellDeckBattle.exe`（pck 独立、不加密；`data/*.csv` 打进包，`docs/*`、`*.md` 排除）
+   - `Android` → `build/android/SpellDeckBattle.apk`（`com.spelldeck.battle`，仅 arm64-v8a，debug keystore）
+4. 根据 `README.txt`（发布包内）准备 `art/` 外置资源目录；不放任何图片也能正常游玩（全部走程序化占位）。
+
+### 目录结构（v1.5）
+
+```
+project.godot            Godot 工程配置（BattleSkeleton，GL Compatibility）
+export_presets.cfg       Windows / Android 导出预设
+scripts/MainMenu.gd      主菜单、角色选择、章节选择、设置、开发者模式
+scripts/Battle.gd        战斗 / 地图 / 商店 / 事件 / 休息等核心逻辑（单脚本）
+scenes/MainMenu.tscn     主菜单场景
+scenes/Battle.tscn       战斗与全部覆盖层场景
+data/characters.csv      角色：HP、魔力、抽牌数、手牌上限、初始金币、被动、初始牌组、art
+data/cards.csv           卡牌：类型、费用、目标、稀有度、效果、标签、限次、升级
+data/enemies.csv         敌人：HP、类型、意图循环、动作、召唤、阶段、弱点、art
+data/config.csv          全局数值：金币区间、商店、地图节点序列、Boss 章节成长等
+docs/                    规则与验收文档（rules*.md / acceptance*.md）
+docs/RELEASES.txt        迭代包命名与版本变更原始清单
+```
+
+核心运行时仅 9 个文件：`project.godot` + 2 个 `.gd` + 2 个 `.tscn` + 4 个 `.csv`。
+
+---
+
+## 四、迭代历程
+
+完整版本变更见 [CHANGELOG.md](CHANGELOG.md)，原始清单见 [docs/RELEASES.txt](docs/RELEASES.txt)。
+
+| 代际 | 版本 | 主题 | 二进制 | 源码 |
+| --- | --- | --- | --- | --- |
+| Gen-1 | v1.0 | 基石（首版） | 未留存 | — |
+| Gen-2 | v1.1 | 反馈修复版 | Windows | 未开放 |
+| Gen-3 | v1.2 | 背景立绘版（首个 Android 包） | Android | 未开放 |
+| Gen-4 | v1.3 | 全量图像绑定 | Windows | ✅ 开放 |
+| Gen-5 | v1.4 | UI 打磨与敌怪 AI | Windows | 未开放 |
+| Gen-6 | v1.5 | 商店事件全屏与伤害强化 | Windows | ✅ 开放 |
+| Gen-7 | v1.6 | 反馈补丁与战斗布局 v2 | 未随本次归档提供 | — |
+
+---
+
+## 五、许可与致谢
+
+本仓库用于项目版本归档与发布分发。仓库未附带开源许可证文件，默认保留所有权利（All rights reserved）；如需复用代码请先联系作者。游戏内卡牌中文名与拉丁文风格命名、美术外置规范均由项目自身设定。

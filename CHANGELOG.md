@@ -1,0 +1,128 @@
+# 版本变更记录（CHANGELOG）
+
+命名规则：`SpellDeckBattle_v<主.次>_<中文代号名>_<平台>.<扩展名>`；目录 `build/releases/`。
+原始清单与规则请见 [docs/RELEASES.txt](docs/RELEASES.txt)。
+
+二进制获取：各版本安装包见 [GitHub Releases](https://github.com/butterfly-bt/SpellDeckBattle/releases)。
+源码开放：**仅 v1.3 与 v1.5**（v1.5 在 `main` 与 tag `v1.5`，v1.3 在 tag `v1.3`）；其余版本仅有 Release，不提供源码。
+
+---
+
+## v1.6（Gen-7 · 反馈补丁与战斗布局v2）— 迭代文档已记录，本次归档未附安装包
+
+> 状态：迭代清单 `docs/RELEASES.txt` 中登记为“当前最新”一代，但本次归档未取得其安装包与源码，故无对应 Release，仅保留变更记录备查。
+
+### A. 显示与护盾补丁
+- 飘字与中下部大数字统一约 0.6s 且不阻塞输入。
+- 扣护盾显示蓝色盾扣：全额盾吸收只显示蓝盾扣，盾击穿显示蓝盾扣 + 红血扣；玩家中下部大数字仅显示实际 HP 扣除。
+- 敌人护盾不再随回合开始清零，获得后保留至被伤害打穿，单次伤害先扣 ward 再扣 HP；玩家 ward 规则不变。
+
+### B. 战斗布局 v2
+- 敌怪立绘居中偏上、玩家立绘居中偏下、详细数据面板移至左侧，拖拽出牌区扩大至 620×294。
+- 玩家与敌人均有固定长度血条（条内黑色“当前HP/最大HP”）与按 `ward/max_hp` 比例的护盾条（上方蓝色数字）。
+- 抽牌堆 / 弃牌堆 / 封印堆 / 本局牌组改为图片图标 + 数量（缺图回退文字按钮）。
+- 原左上角节点信息改为 `N` 键（`config.csv` 新增 `node_info_shortcut_key=N`）不透明小窗口。
+- 主菜单设置新增开发者模式开关（存档键 `dev_mode`，缺省 `false`），开启后战斗左上角出现「开战 / 选敌」入口，可快速进入普通 / 精英 / Boss 战。
+
+### C. 图像 / 特效槽位核对与补齐
+- 新增 `icon_draw_pile` / `icon_discard_pile` / `icon_sealed_pile` / `icon_deck.png` 四个 UI 图标槽并实际绑定。
+- 全部 `bg / frames / cards / characters / enemies / ui / map / fx` 槽位走四级回退，8 个 fx 槽在对应意图 / 打断 / 受击行为触发，缺图 / 坏图不报错。
+
+### 同步文档与自检
+- 同步 `docs/rules.md`、`docs/acceptance_ui_polish.md`（H 区 20–25）、`docs/rules_layout_v2.md`、`docs/acceptance_layout_v2.md`。
+- 回归：任务1–7 189/189 + 任务8 65/65 + 任务9 82/82 + 任务10 106/106 + 任务11 82/82（合计 524 项）。
+- 核心脚本 / 场景 5 个、数据 CSV 4 个（加 `project.godot` 仍 9 个核心文件）；`config.csv` 仅新增 `node_info_shortcut_key=N`，既有数值零改动；PCK 仅含 2 编译脚本 + 2 场景 + 4 CSV 与元数据，四项 CSV 逐字节一致；wine 实测导出版菜单 / 地图 / 战斗 / 外置 PNG / N 键节点窗口生效。
+
+---
+
+## v1.5（Gen-6 · 商店事件全屏与伤害强化）— 最新可用发布版
+
+- **Windows**：`SpellDeckBattle_v1.5_商店事件全屏与伤害强化_Windows.zip`（约 29 MB，MD5 `50a77f34815499e6e856cedaf1065ed9`）
+- **源码**：✅ 已开放 — `main` 分支 / tag `v1.5` / Release 附件 `SpellDeckBattle_source_v1.5.zip`（MD5 `fff8ba1508391fbfecd6dd48b2b6d4ef`）
+
+### 相对 v1.4 的变化（任务10 / v1.5）
+1. **商店与事件改为 1280×720 全屏面板**：打开时隐藏敌怪立绘 / 面板 / 意图 / 血条、玩家立绘 / 战斗 HUD、手牌、结束回合、抽 / 弃 / 封印堆与计数、日志按钮、战斗反馈层等一切战斗 UI；退出 / 关闭后按原可见性恢复，战斗与牌组数据不丢失；事件面板新增「关闭事件」按钮。
+2. **商店卡牌改版（ShopCardView）**：卡图在上、费用 / 价格在下；卡图走 `art/cards/{id}.png` 四级回退，缺图显示卡框 / 色块占位；魔药保持占位可买；商店金币显示新增 `icon_gold.png` 绑定，缺图回退金色色块 +「金币 N」文字，金币实时更新。
+3. **敌怪伤害强化显示**：敌怪打出的伤害除玩家区飘字外，在屏幕中间偏下方靠近手牌区额外显示一份加大数字（48px vs 普通飘字 30px，0.4s 上移淡出）。
+4. **保留 v1.4 全部打磨**：全屏垂直地图与 `art/map` 四级回退、玩家立绘换位与 0.18s 受击红光、L 键日志浮层、抽 / 弃牌堆网格与实时计数、敌怪 AI 意图策略、`art/fx` 8 特效槽位（四级回退，≤0.25s）。
+
+### 自检与回归
+- 任务1–7 189/189 + 任务8 65/65 + 任务9 82/82 + 任务10 106/106 全部通过（合计 442 项）。
+- 核心运行时文件仍为 9 个，未新增 CSV / 管理器，`config.csv` 既有数值零改动；PCK 仅含 2 编译脚本 + 2 场景 + 4 原始 CSV 与元数据，四项 CSV 逐字节一致。
+- wine 实测菜单 / 地图 / 战斗背景与外置 PNG、日志、牌堆正常；商店 / 事件 / 伤害强化经带外置 PNG 的窗口渲染与 106 项自动验收确认。
+
+---
+
+## v1.4（Gen-5 · UI打磨与敌怪AI）
+
+- **Windows**：`SpellDeckBattle_v1.4_UI打磨与敌怪AI_Windows.zip`（约 29 MB，MD5 `a80f09313a4898c3f03dd5cb39276ce5`）
+- **源码**：❌ 仅 Release，不开放源码
+
+### 相对 v1.3 的变化（任务9）
+1. **护盾修复**：修复护盾无法阻挡敌怪攻击——玩家 `ward` 在敌方回合中生效，下一玩家回合开始才清零（原为结束回合即清零）。
+2. **地图改为全屏垂直路径**：10 节点自底向上成线、Boss 在顶部，章节名与关闭按钮可见，当前 / 已完成 / 未完成状态区分，`M` 键开关保持；新增 `art/map/` 绑定：`map_bg_chN → map_bg → 程序化渐变`，`node_normal/elite/shop/rest/event/boss.png` 与 `node_current.png`，连线与当前发光由代码绘制，缺图 / 坏图自动回退。
+3. **战斗界面调整**：玩家立绘移入玩家面板左侧与信息并排不遮挡；受击时立绘 / 占位色块亮红光 0.18s；伤害飘字字号 16→30；意图图标与数值分离不遮挡。
+4. **战斗日志与牌堆视图**：日志默认不常驻，`config` 新增 `log_shortcut_key=L` 开关可滚动浮层，不阻塞出牌；新增抽牌堆 / 弃牌堆数量按钮与按卡汇总的网格视图，关闭不改状态、数量实时更新、封印堆计数保留。
+5. **敌怪 AI**：基于 `enemies.csv` / `config.csv` 决策——低血量倾向 ward / control、蓄力后接最大重击、召唤后接攻击 / 控制、精英与 Boss 意图交替、Boss 至少两阶段长循环（`phase_count` 可扩展）；不改效果结算与打断规则。
+6. **特效槽位**：新增 `art/fx/` 8 种特效槽位（attack / ward / channeling / control / summon / interrupt / hit_player / hit_enemy），四级回退，≤0.25s 淡出，可叠加飘字 / 震屏。
+
+### 自检与回归
+- 任务1–8 全量回归 189/189 + 65/65 通过；任务9 专项自检 82/82 通过；核心运行时文件仍为 9 个、未新增 CSV。
+- `config.csv` 仅新增 `log_shortcut_key=L`，既有数值零改动；Windows 导出版在 wine 下实测全屏地图、外置地图背景 / 节点图标、L 键日志与便携存档均生效，无脚本报错；PCK 四项 CSV 逐字节一致。
+
+---
+
+## v1.3（Gen-4 · 全量图像绑定）
+
+- **Windows**：`SpellDeckBattle_v1.3_全量图像绑定_Windows.zip`（约 29 MB，MD5 `908b046a9885d77cf1404e05981d4e4d`）
+- **源码**：✅ 已开放 — tag `v1.3` / Release 附件 `SpellDeckBattle_source_v1.3.zip`（MD5 `7a3cc89656e71eeb597e978272ded7c9`）
+
+### 相对 v1.2 的变化（按新版 rules_assets.md 全量图像绑定，未改任何数值与规则）
+1. 章节背景 `bg_ch1~bg_ch7` 绑定并通过章节选择传递章节编号（1..7）；主菜单 `bg_menu.png` 加显式尺寸兜底；背景层置 index 0 并隐藏纯色底。
+2. 角色立绘改以 `character_id` 优先（`victor/ophelia/sebastian.png`），兼容 `art` 列；战斗内新增玩家角色立绘 PlayerArt，角色切换即时刷新。
+3. 敌怪立绘按 `enemy_id`（`dummy/dummy_elite/dummy_boss.png`），兼容 `art` 列；第 7 章 Boss 优先 `boss_ch7.png`，缺失 / 损坏自动回退 `dummy_boss.png`。
+4. 召唤物立绘 `summon_statue.png`（绑定到召唤物并显示图标位，保留文字）。
+5. 新增 `art/ui/` 12 个 UI 图标：`icon_attack/ward/channeling/control/summon`、`icon_mana/ward_stat/vulnerable/attack_down/burn/corruption/gold`。图标存在时显示图标 + 数值，缺图 / 损坏隐藏图标并保留原文字与数值。
+6. 纹理缓存增加修改时间 + 大小签名与高优先级候选检查：删图、覆盖损坏、后放更高优先级 PNG 均可即时回退 / 切换；卡框与卡图再次进入战斗时重载。
+
+### 自检与回归
+- 任务1–7 全量回归 189/189 通过；任务8 图像专项自检 65/65 通过。
+- 核心运行时文件仍为 9 个（2 gd + 2 tscn + project.godot + 4 csv）；未改 config 数值。
+
+---
+
+## v1.2（Gen-3 · 背景立绘版 · 首个 Android 包）
+
+- **Android**：`SpellDeckBattle_v1.2_背景立绘版_Android.apk`（约 24 MB，arm64-v8a，debug 签名，MD5 `f349280d813045977f410638c4829cc3`）
+- **Windows**：迭代清单记录的 `SpellDeckBattle_v1.2_背景立绘版_Windows.zip`（MD5 `259c90dc3c4744270fbf6f8a3b2eb4ad`）未在本次归档中留存，故 v1.2 Release 仅提供 Android 安装包。
+- **源码**：❌ 仅 Release，不开放源码
+
+### 相对 v1.1 的变化（本次图像反馈，未改动战斗 / 敌人数值与 AI）
+1. **新增背景外置目录 `art/bg/`**：`bg_menu.png`（主菜单背景，全屏 cover 铺满）、`bg_ch1.png`（第 1 章战斗背景）、`bg_ch2.png … bg_ch7.png`（第 n 章为 `bg_chn.png`）；读取链与边框一致：`exe 同级 art/ → user://art/ → 包内 res://art/`（→ 默认深色占位）。
+2. **开放角色与敌怪 `art` 标签**：`characters.csv`、`enemies.csv` 新增 `art` 列（默认等于 id，可改成任意自定义英文名）——`art/characters/{art}.png` 角色立绘（显示在角色选择按钮图标），`art/enemies/{art}.png` 敌怪立绘（显示在敌怪面板左侧，等比 contain）；缺图 / 损坏 / 删除后自动回退默认占位，不报错，不读缓存脏数据。
+3. **Android 首个安装包**：包名 `com.spelldeck.battle`，minSdk 21 / targetSdk 34，arm64-v8a，debug 签名（apksigner v1/v2/v3 校验通过），4 个原始 CSV 在 APK `assets/data/` 下且与源文件逐字节一致；手机端图片若需外置，放入应用私有目录 `user://art/`（Android/data 受限）。
+
+### 自检与回归
+- 任务1–7 + 历次反馈修复全量自动回归 191 项全部通过；Windows 导出版在 wine 下实测背景、菜单背景、敌怪立绘、角色图标均优先读取外置 PNG 且删图回退正常。
+- 沙箱内无 Android 真机 / 模拟器，APK 仅通过 apksigner 签名校验与包内容自动校验，未做真机安装运行验证。
+
+---
+
+## v1.1（Gen-2 · 反馈修复版）
+
+- **Windows**：`SpellDeckBattle_v1.1_反馈修复版_Windows.zip`（约 29 MB，MD5 `2d21e8289acc4a6b72c662f745b1a724`）
+- **源码**：❌ 仅 Release，不开放源码
+
+### 相对 v1.0 的变化（5 条反馈修复）
+1. 胜利后不再自动推进，打开地图点击高亮节点进入下一节点。
+2. 进入新节点清空手牌 / 弃牌堆 / 封印堆并从 `run_deck` 重建牌堆。
+3. 修复卡牌边框 PNG 不渲染的 bug（`frame_*.png` 现可正常覆盖显示）。
+4. 启动全屏、`F11` 切换全屏 / 窗口、`canvas_items` 拉伸放大字体、休息升级列表改为可滚动、卡牌字号增大。
+5. Boss 按章节成长（血量 +35%/章、攻击 +12%/章，`config` 可调）。
+
+---
+
+## v1.0（Gen-1 · 基石，首版）
+
+- **状态**：未单独留存二进制（已被 v1.1 覆盖），无源码归档。
+- **内容**：任务1–7 功能 + 任务8 Windows 导出打包（exe + pck 分离、CSV 进包、外置边框 / 插画、便携存档）。
