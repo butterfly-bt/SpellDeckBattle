@@ -18,22 +18,36 @@ GitHub Release 附件名不支持非 ASCII 字符，上传时统一改为等义 
 | v1.4 | `SpellDeckBattle_v1.4_UI打磨与敌怪AI_Windows.zip` | `SpellDeckBattle_v1.4_UIPolish_EnemyAI_Windows.zip` |
 | v1.5 | `SpellDeckBattle_v1.5_商店事件全屏与伤害强化_Windows.zip` | `SpellDeckBattle_v1.5_ShopEvent_Damage_Windows.zip` |
 | v1.5 源码 | `SpellDeckBattle_source_v1.5.zip` | `SpellDeckBattle_source_v1.5.zip` |
-| v1.6 | `spelldeckbattle.zip`（完整包，含 exe + pck + art/ + saves/ + README.txt） | `SpellDeckBattle_v1.6_LayoutV2_Full_Windows.zip` |
-| 美术资源包（v1.5 Release，供 v1.3–v1.5 使用） | `art.zip` | `SpellDeckBattle_art.zip` |
+| v1.6 | `SpellDeckBattle_v1.6_布局v2与护盾显示_Windows.zip` | `SpellDeckBattle_v1.6_LayoutV2_Shield_Windows.zip` |
+| v1.7 | `spelldeckbattle.zip`（完整包，含 exe + pck + art/ + saves/ + README.txt） | `SpellDeckBattle_v1.7_Full_Windows.zip` |
+| 美术资源包（v1.5 Release，供 v1.3–v1.6 使用） | `art.zip` | `SpellDeckBattle_art.zip` |
 源码开放：**仅 v1.3 与 v1.5**（v1.5 在 `main` 与 tag `v1.5`，v1.3 在 tag `v1.3`）；其余版本仅有 Release，不提供源码。
 
 ### 美术资源包（art 包）说明
 
-- v1.1–v1.5 安装包均**不含图片**（v1.6 完整包已内嵌本 art 包的同款 `art/` 目录，无需再下）；`art.zip`（Release 附件名 `SpellDeckBattle_art.zip`，289,441,468 字节 / 约 277 MB，198 个文件，MD5 `d036ed4ea74c43ca52df0270cd0e90bb`）是独立的美术资源包，挂载在 [v1.5 Release](https://github.com/butterfly-bt/SpellDeckBattle/releases/tag/v1.5)。
+- v1.1–v1.6 安装包均**不含图片**（v1.7 完整包已内嵌本 art 包的同款 `art/` 目录，无需再下；v1.6 为 exe + pck 轻量包，单独发布了 `SpellDeckBattle_v1.6_LayoutV2_Shield_Windows.zip`）；`art.zip`（Release 附件名 `SpellDeckBattle_art.zip`，289,441,468 字节 / 约 277 MB，198 个文件，MD5 `d036ed4ea74c43ca52df0270cd0e90bb`）是独立的美术资源包，挂载在 [v1.5 Release](https://github.com/butterfly-bt/SpellDeckBattle/releases/tag/v1.5)。
 - 用法：**解压到游戏根目录，得到 `<游戏根目录>/art/`**（与 `SpellDeckBattle.exe`、`SpellDeckBattle.pck` 同级）。不装也能启动游玩，但是「无图画版」（全部程序化占位）；装上才是完整美术版。
 - 内容：`art/bg`（含 1280 / 1920 / 1280_webp / 1920_webp 备选）、`art/cards`（含 1024 备选）、`art/characters`（含 256 / 512）、`art/enemies`（含 256 / 512）、`art/frames`、`art/fx`、`art/map`、`art/ui`（含 256 / 512）。全部为明文 PNG / WebP，同名覆盖即可自定义画风，坏图 / 删图自动回退占位。
-- 兼容：v1.4、v1.5 支持全部八类；v1.3 仅读取 `bg` `cards` `characters` `enemies` `frames` `ui` 六类（`map` / `fx` 为 v1.4 新增，v1.3 忽略）。v1.1、v1.2 未完整支持该包。
+- 兼容：v1.4–v1.6 支持全部八类（v1.6 起另绑定 `icon_deck` / `icon_draw_pile` / `icon_discard_pile` / `icon_sealed_pile` 四个图标槽，art 包内已包含）；v1.3 仅读取 `bg` `cards` `characters` `enemies` `frames` `ui` 六类（`map` / `fx` 为 v1.4 新增，v1.3 忽略）。v1.1、v1.2 未完整支持该包。
 
 ---
 
-## v1.6（Gen-7 · 反馈补丁与战斗布局v2）— 当前最新发布版
+## v1.7（Gen-8 · 完整包：地图随机池与手牌上限）— 当前最新发布版
 
-- **Windows（完整包）**：`SpellDeckBattle_v1.6_LayoutV2_Full_Windows.zip`（原文件 `spelldeckbattle.zip`，319,651,681 字节 / 约 305 MB，MD5 `50d5e719a77671650455b2301bf4dc25`）；包内含 `SpellDeckBattle.exe`（84,214,784 字节，MD5 `8e342c1668a1fd2f77623cd3e37decc3`）、`SpellDeckBattle.pck`（153,952 字节，MD5 `c506880cce19c54c231d21f0840aa005`）、完整 `art/`（177 个文件，与 `SpellDeckBattle_art.zip` 逐文件 MD5 一致）、`saves/` 与 `README.txt`。
+- **Windows（完整包）**：`SpellDeckBattle_v1.7_Full_Windows.zip`（原文件 `spelldeckbattle.zip`，319,651,681 字节 / 约 305 MB，MD5 `50d5e719a77671650455b2301bf4dc25`）；包内含 `SpellDeckBattle.exe`（84,214,784 字节，MD5 `8e342c1668a1fd2f77623cd3e37decc3`）、`SpellDeckBattle.pck`（153,952 字节，MD5 `c506880cce19c54c231d21f0840aa005`）、完整 `art/`（177 个文件，与 `SpellDeckBattle_art.zip` 逐文件 MD5 一致）、`saves/` 与 `README.txt`。解压即完整美术版，无需另下 art 包。
+- **源码**：❌ 仅 Release，不开放源码（tag `v1.7` 仅含 `RELEASE_ONLY.md`）。
+
+### 相对 v1.6 的变化（对包内数据与脚本的核对）
+1. **地图节点生成**：`config.csv` 新增 `map_fixed_nodes`（`5:elite;8:shop;9:rest;10:boss`）与 `map_random_pool`（`normal:3;event:3`），固定节点 + 随机池组合生成 10 节点路线（原 `map_node_types` 全固定序列保留在配置中）。
+2. **手牌上限**：三名角色 `hand_limit` 由 7 提升到 10。
+3. **CSV 精简**：`characters.csv` / `enemies.csv` 移除 `art` 列（立绘按 id 绑定）；`cards.csv` 中 `corruption_legend_01` 去掉 `sealed` 标签；含特殊字符的字段统一加引号。
+4. `SpellDeckBattle.exe` 与 v1.6 相同；`SpellDeckBattle.pck` 由 147,232 字节（`73642c6d…`）更新为 153,952 字节（`c506880c…`），脚本逻辑同步更新。
+
+---
+
+## v1.6（Gen-7 · 布局v2与护盾显示）
+
+- **Windows**：`SpellDeckBattle_v1.6_LayoutV2_Shield_Windows.zip`（原文件 `SpellDeckBattle_v1.6_布局v2与护盾显示_Windows.zip`，30,354,425 字节 / 约 29 MB，MD5 `b1e1bfe9af5d73cb4ca88aec28f8955b`）；包内含 `SpellDeckBattle.exe`（84,214,784 字节，MD5 `8e342c1668a1fd2f77623cd3e37decc3`）、`SpellDeckBattle.pck`（147,232 字节，MD5 `73642c6dd1d6b0e93853dc42b742dedb`）、`README.txt` 与空目录 `art/*`、`saves/`；**不含图片**，需另下 `SpellDeckBattle_art.zip`（见 v1.5 Release）解压至根目录，否则为无图画版。
 - **源码**：❌ 仅 Release，不开放源码（tag `v1.6` 仅含 `RELEASE_ONLY.md`）。
 
 ### A. 显示与护盾补丁

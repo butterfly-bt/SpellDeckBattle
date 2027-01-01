@@ -2,7 +2,7 @@
 
 一款基于 **Godot 4.3** 的回合制卡牌构筑战斗游戏：三选一角色、可成长牌组、章节地图、商店/事件/休息节点、按意图行动的敌怪 AI，以及全量可外置替换的立绘 / 背景 / 图标 / 特效美术槽位。
 
-> 本仓库为项目归档仓库：**Release 二进制齐全（v1.1 – v1.6），源码按版本选择性开放（v1.3、v1.5）**。源码未开放的版本只提供 Release 安装包，不提供源码压缩包，详见下方「版本与源码开放策略」。
+> 本仓库为项目归档仓库：**Release 二进制齐全（v1.1 – v1.7），源码按版本选择性开放（v1.3、v1.5）**。源码未开放的版本只提供 Release 安装包，不提供源码压缩包，详见下方「版本与源码开放策略」。
 
 ---
 
@@ -12,7 +12,8 @@
 
 | 版本 | 代号 | 平台 | 源码 | Release 附件（实际文件名） |
 | --- | --- | --- | --- | --- |
-| v1.6 | 反馈补丁与战斗布局v2 | Windows x64（**完整包**） | ❌ 仅 Release | `SpellDeckBattle_v1.6_LayoutV2_Full_Windows.zip`（已内嵌 `art/` 美术资源与 `saves/`，解压即完整美术版，无需另下 art 包） |
+| v1.7 | 完整包（地图随机池与手牌上限） | Windows x64（**完整包**） | ❌ 仅 Release | `SpellDeckBattle_v1.7_Full_Windows.zip`（已内嵌 `art/` 美术资源与 `saves/`，解压即完整美术版，无需另下 art 包） |
+| v1.6 | 布局v2与护盾显示 | Windows x64 | ❌ 仅 Release | `SpellDeckBattle_v1.6_LayoutV2_Shield_Windows.zip`（exe + pck + README，不含图片，需另下 art 包） |
 | v1.5 | 商店事件全屏与伤害强化 | Windows x64 | ✅ 已开放（tag `v1.5` / `main`） | `SpellDeckBattle_v1.5_ShopEvent_Damage_Windows.zip`、`SpellDeckBattle_source_v1.5.zip`、**`SpellDeckBattle_art.zip`（美术资源包，见下）** |
 | v1.4 | UI打磨与敌怪AI | Windows x64 | ❌ 仅 Release | `SpellDeckBattle_v1.4_UIPolish_EnemyAI_Windows.zip` |
 | v1.3 | 全量图像绑定 | Windows x64 | ✅ 已开放（tag `v1.3`） | `SpellDeckBattle_v1.3_FullArtBinding_Windows.zip`、`SpellDeckBattle_source_v1.3.zip` |
@@ -22,19 +23,19 @@
 > 迭代原命名规则为 `SpellDeckBattle_v<主.次>_<中文代号>_<平台>.<扩展名>`（如 `SpellDeckBattle_v1.5_商店事件全屏与伤害强化_Windows.zip`）。因 GitHub Release 附件名不支持非 ASCII 字符，上传时统一改为等义 ASCII 附件名，对应关系见 [CHANGELOG.md](CHANGELOG.md#附件文件名对照)；文件内容与 MD5 均未改动。
 
 **Windows 运行方式**：完整解压 zip 后双击 `SpellDeckBattle.exe`（须与 `SpellDeckBattle.pck` 同目录，`art/`、`saves/` 为外置资源与便携存档目录）。
-- **v1.6** 为「完整包」：压缩包内已含 `SpellDeckBattle.exe` + `SpellDeckBattle.pck` + `art/`（完整美术资源）+ `saves/` + `README.txt`，解压即玩，已带图无需再下 art 包。
-- **v1.1–v1.5** 的安装包只有 exe + pck（不含图片），需按下方说明额外下载 art 包并解压到根目录。
+- **v1.7** 为「完整包」：压缩包内已含 `SpellDeckBattle.exe` + `SpellDeckBattle.pck` + `art/`（完整美术资源）+ `saves/` + `README.txt`，解压即玩，已带图无需再下 art 包。
+- **v1.1–v1.6** 的安装包只有 exe + pck（v1.6 另含 `README.txt` 与空目录，均不含图片），需按下方说明额外下载 art 包并解压到根目录。
 
 **Android**：v1.2 为首个 Android 安装包（包名 `com.spelldeck.battle`，minSdk 21 / targetSdk 34，arm64-v8a，debug 签名）；该包未在真机/模拟器上做运行验证，建议安装后先测主菜单与第一章。
 
 ### ⚠️ 美术资源包（art 包）· 必读
 
-> **安装包内不含任何图片。请额外下载 `SpellDeckBattle_art.zip`（原始文件名 `art.zip`，约 277 MB / 198 个文件），解压出 `art/` 文件夹放到游戏根目录**——即与 `SpellDeckBattle.exe`、`SpellDeckBattle.pck` 同级（`<游戏根目录>/art/bg/…`）。
+> **v1.1–v1.6 的安装包内不含任何图片。请额外下载 `SpellDeckBattle_art.zip`（原始文件名 `art.zip`，约 277 MB / 198 个文件），解压出 `art/` 文件夹放到游戏根目录**——即与 `SpellDeckBattle.exe`、`SpellDeckBattle.pck` 同级（`<游戏根目录>/art/bg/…`）。v1.7 完整包已自带 `art/`，无需此步。
 >
 > - **不装 art 包游戏依然能启动、正常游玩与通关，但会是「无图画版」**：主菜单背景、章节背景、卡框、卡面插画、角色立绘、敌怪立绘、UI 图标、地图背景、战斗特效全部退回程序化色块 + 文字占位。
 > - **装上 art 包才是完整美术版；也意味着玩家可以自己改画风**：`art/` 全部是外置明文 PNG，用同名文件覆盖即可换图，换坏图 / 删图会自动回退占位，不报错不崩溃；只替换其中几张也可以。
 > - 下载位置：[v1.5 Release](https://github.com/butterfly-bt/SpellDeckBattle/releases/tag/v1.5) 附件 `SpellDeckBattle_art.zip`（MD5 `d036ed4ea74c43ca52df0270cd0e90bb`）。v1.4 / v1.5 均已支持全部八类槽位；v1.3 仅读取前六类（忽略 `map`、`fx`，其余照常生效）。
-- **v1.6 完整包已内嵌同款 `art/` 资源**（177 个文件逐文件一致），无需另行下载 art 包；本 art 包适用于 v1.3 / v1.4 / v1.5。
+- **v1.7 完整包已内嵌同款 `art/` 资源**（177 个文件逐文件一致），无需另行下载 art 包；本 art 包适用于 v1.3 / v1.4 / v1.5 / v1.6。
 
 art 包解压后的目录与槽位：
 
@@ -77,12 +78,12 @@ art 包解压后的目录与槽位：
 
 ## 二、版本与源码开放策略
 
-1. **Release 二进制**：v1.1、v1.2、v1.3、v1.4、v1.5、v1.6 均提供 Release 附件；v1.0 未单独留存二进制（已被 v1.1 覆盖）。其中 v1.6 为**完整包**（内嵌 `art/` 美术资源），v1.1–v1.5 需另配 art 包。
+1. **Release 二进制**：v1.1、v1.2、v1.3、v1.4、v1.5、v1.6、v1.7 均提供 Release 附件；v1.0 未单独留存二进制（已被 v1.1 覆盖）。其中 v1.7 为**完整包**（内嵌 `art/` 美术资源），v1.1–v1.6 需另配 art 包。
 2. **源码开放版本**：仅 `v1.3` 与 `v1.5`。
    - `main` 分支 = **v1.5 源码**（当前最新开放源码版本）。
    - tag `v1.5` = 与 `main` 相同的 v1.5 源码。
    - tag `v1.3` = v1.3 源码快照（独立提交历史，与 `main` 无共同祖先，便于单独检出）。
-3. **源码未开放版本（v1.1 / v1.2 / v1.4 / v1.6）**：只发布 Release 二进制，不提供源码分支或源码压缩包。对应 tag（`v1.1`、`v1.2`、`v1.4`、`v1.6`）仅包含一份说明文件 `RELEASE_ONLY.md`，因此 GitHub Release 页面自动生成的 “Source code (zip/tar.gz)” 也不含任何游戏源码。
+3. **源码未开放版本（v1.1 / v1.2 / v1.4 / v1.6 / v1.7）**：只发布 Release 二进制，不提供源码分支或源码压缩包。对应 tag（`v1.1`、`v1.2`、`v1.4`、`v1.6`、`v1.7`）仅包含一份说明文件 `RELEASE_ONLY.md`，因此 GitHub Release 页面自动生成的 “Source code (zip/tar.gz)” 也不含任何游戏源码。
 4. **v1.2 说明**：v1.2 的 Windows 安装包在归档时未单独留存，当前 v1.2 Release 提供的是官方 Android 安装包（APK，MD5 `f349280d813045977f410638c4829cc3`，与迭代清单一致）。同名文件 `SpellDeckBattle_windows v1.2 .zip` 经 MD5 校验实际为 v1.3 构建（`908b046a…`），未按 v1.2 发布。
 5. **附件命名**：GitHub Release 附件名仅支持 ASCII，原中文命名（`build/releases/` 规则）与 Release 实际附件名一一对应，文件字节完全一致；对照表见 [CHANGELOG.md](CHANGELOG.md#附件文件名对照)。
 
@@ -132,7 +133,8 @@ docs/RELEASES.txt        迭代包命名与版本变更原始清单
 | Gen-4 | v1.3 | 全量图像绑定 | Windows | ✅ 开放 |
 | Gen-5 | v1.4 | UI 打磨与敌怪 AI | Windows | 未开放 |
 | Gen-6 | v1.5 | 商店事件全屏与伤害强化 | Windows | ✅ 开放 |
-| Gen-7 | v1.6 | 反馈补丁与战斗布局 v2 | Windows（完整包，含 `art/`） | 未开放 |
+| Gen-7 | v1.6 | 布局 v2 与护盾显示 | Windows | 未开放 |
+| Gen-8 | v1.7 | 完整包（地图随机池与手牌上限） | Windows（完整包，含 `art/`） | 未开放 |
 
 ---
 
