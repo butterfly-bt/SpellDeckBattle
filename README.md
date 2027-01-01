@@ -12,7 +12,7 @@
 
 | 版本 | 代号 | 平台 | 源码 | Release 附件（实际文件名） |
 | --- | --- | --- | --- | --- |
-| v1.5 | 商店事件全屏与伤害强化 | Windows x64 | ✅ 已开放（tag `v1.5` / `main`） | `SpellDeckBattle_v1.5_ShopEvent_Damage_Windows.zip`、`SpellDeckBattle_source_v1.5.zip` |
+| v1.5 | 商店事件全屏与伤害强化 | Windows x64 | ✅ 已开放（tag `v1.5` / `main`） | `SpellDeckBattle_v1.5_ShopEvent_Damage_Windows.zip`、`SpellDeckBattle_source_v1.5.zip`、**`SpellDeckBattle_art.zip`（美术资源包，见下）** |
 | v1.4 | UI打磨与敌怪AI | Windows x64 | ❌ 仅 Release | `SpellDeckBattle_v1.4_UIPolish_EnemyAI_Windows.zip` |
 | v1.3 | 全量图像绑定 | Windows x64 | ✅ 已开放（tag `v1.3`） | `SpellDeckBattle_v1.3_FullArtBinding_Windows.zip`、`SpellDeckBattle_source_v1.3.zip` |
 | v1.2 | 背景立绘版 | Android（arm64-v8a） | ❌ 仅 Release | `SpellDeckBattle_v1.2_BackgroundPortrait_Android.apk` |
@@ -23,6 +23,31 @@
 **Windows 运行方式**：完整解压 zip 后双击 `SpellDeckBattle.exe`（须与 `SpellDeckBattle.pck` 同目录，`art/`、`saves/` 为外置资源与便携存档目录）。
 
 **Android**：v1.2 为首个 Android 安装包（包名 `com.spelldeck.battle`，minSdk 21 / targetSdk 34，arm64-v8a，debug 签名）；该包未在真机/模拟器上做运行验证，建议安装后先测主菜单与第一章。
+
+### ⚠️ 美术资源包（art 包）· 必读
+
+> **安装包内不含任何图片。请额外下载 `SpellDeckBattle_art.zip`（原始文件名 `art.zip`，约 277 MB / 198 个文件），解压出 `art/` 文件夹放到游戏根目录**——即与 `SpellDeckBattle.exe`、`SpellDeckBattle.pck` 同级（`<游戏根目录>/art/bg/…`）。
+>
+> - **不装 art 包游戏依然能启动、正常游玩与通关，但会是「无图画版」**：主菜单背景、章节背景、卡框、卡面插画、角色立绘、敌怪立绘、UI 图标、地图背景、战斗特效全部退回程序化色块 + 文字占位。
+> - **装上 art 包才是完整美术版；也意味着玩家可以自己改画风**：`art/` 全部是外置明文 PNG，用同名文件覆盖即可换图，换坏图 / 删图会自动回退占位，不报错不崩溃；只替换其中几张也可以。
+> - 下载位置：[v1.5 Release](https://github.com/butterfly-bt/SpellDeckBattle/releases/tag/v1.5) 附件 `SpellDeckBattle_art.zip`（MD5 `d036ed4ea74c43ca52df0270cd0e90bb`）。v1.4 / v1.5 均已支持全部八类槽位；v1.3 仅读取前六类（忽略 `map`、`fx`，其余照常生效）。
+
+art 包解压后的目录与槽位：
+
+| 目录 | 文件命名 | 用途 |
+| --- | --- | --- |
+| `art/bg/` | `bg_menu.png`、`bg_ch1.png … bg_ch7.png` | 主菜单背景、第 1–7 章战斗背景（另附 `1280/`、`1920/`、`1280_webp/`、`1920_webp/` 多分辨率备选） |
+| `art/cards/` | `{card_id}.png`（如 `dmg_common_01.png`） | 卡牌插画（另附 `1024/` 高分备选） |
+| `art/characters/` | `victor.png`、`ophelia.png`、`sebastian.png` | 角色头像 / 立绘（另附 `256/`、`512/`） |
+| `art/enemies/` | `dummy.png`、`dummy_elite.png`、`dummy_boss.png`、`boss_ch7.png`、`summon_statue.png` | 敌怪 / Boss / 召唤物立绘（另附 `256/`、`512/`） |
+| `art/frames/` | `frame_common.png`、`frame_rare.png`、`frame_legend.png` | 普通 / 稀有 / 传奇三档卡框 |
+| `art/fx/` | `fx_attack.png`、`fx_ward.png`、`fx_channeling.png`、`fx_control.png`、`fx_summon.png`、`fx_interrupt.png`、`fx_hit_player.png`、`fx_hit_enemy.png` | 战斗特效槽位 |
+| `art/map/` | `map_bg.png`、`map_bg_ch1.png … map_bg_ch7.png` | 全屏地图背景 |
+| `art/ui/` | `icon_attack.png`、`icon_ward.png`、`icon_channeling.png`、`icon_control.png`、`icon_summon.png`、`icon_mana.png`、`icon_ward_stat.png`、`icon_vulnerable.png`、`icon_attack_down.png`、`icon_burn.png`、`icon_corruption.png`、`icon_gold.png` | UI 图标（另附 `256/`、`512/`） |
+
+- 游戏默认只读各类别根目录下的默认文件；想换高清版或省体积，把备选子目录里的同名图复制覆盖到类别根目录即可。
+- `art/ui/icon_deck.png`、`icon_draw_pile.png`、`icon_discard_pile.png`、`icon_sealed_pile.png` 与 `art/map/node_*.png` 为预留槽位，v1.5 尚未读取（不影响显示，地图节点图标仍由代码绘制）。
+- 也可自行创建 `art/` 只放少量图片；读取顺序为 `exe 同级 art/ → user://art/ → 包内 res://art/ → 程序化占位`。
 
 ### 快捷键
 
@@ -40,7 +65,7 @@
 - **战斗**：拖拽出牌；`ward` 护盾抵挡敌怪攻击（玩家护盾在敌方回合生效，下一玩家回合开始清零）；`channeling` 蓄力可被 `disarm` / `stun` 打断并触发打断增伤；状态含易伤、虚弱、灼烧、蚀值、召唤物等。
 - **节点**：普通战、事件、精英、休息（可滚动升级列表）、商店（卡牌 / 魔药 / 删牌，金币实时刷新）、Boss；地图为 10 节点自底向上的全屏垂直路径。
 - **数值全数据驱动**：角色、卡牌、敌人、全局参数分别位于 `data/characters.csv`、`data/cards.csv`、`data/enemies.csv`、`data/config.csv`，新增内容只需加行，不改代码。
-- **美术全量外置**：`art/bg` `art/frames` `art/cards` `art/characters` `art/enemies` `art/ui` `art/map` `art/fx` 共八类槽位，读取顺序 `exe 同级 art/ → user://art/ → 包内 res://art/ → 程序化占位`，缺图 / 坏图自动回退不报错。
+- **美术全量外置**：`art/bg` `art/frames` `art/cards` `art/characters` `art/enemies` `art/ui` `art/map` `art/fx` 共八类槽位，读取顺序 `exe 同级 art/ → user://art/ → 包内 res://art/ → 程序化占位`，缺图 / 坏图自动回退不报错；官方美术图集中在 `SpellDeckBattle_art.zip` 美术资源包中，解压到根目录即完整美术版，不装则是无图画版，玩家也可自行替换 PNG 改画风。
 
 完整规则文档见 [`docs/rules.md`](docs/rules.md)、[`docs/rules_assets.md`](docs/rules_assets.md)、[`docs/rules_map.md`](docs/rules_map.md) 等。
 
