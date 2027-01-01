@@ -1,0 +1,8 @@
+# 统一换行符：仓库内文本一律 LF，二进制不转换
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.exe binary
+*.pck binary
+*.apk binary
+*.zip binary
