@@ -12,7 +12,7 @@
 
 | 版本 | 代号 | 平台 | 源码 | Release 附件（实际文件名） |
 | --- | --- | --- | --- | --- |
-| v1.8 | ESC暂停、魔力徽章与Android触屏 | Windows x64 + Android（arm64-v8a） | ✅ 已开放（tag `v1.8` / `main`） | `SpellDeckBattle_v1.8_ESC_Touch_Windows.zip`、`SpellDeckBattle_v1.8_ESC_Touch_Android.apk`、`SpellDeckBattle_source_v1.8.zip` |
+| v1.8 | ESC暂停、魔力徽章与Android触屏 | Windows x64 + Android（arm64-v8a） | ✅ 已开放（tag `v1.8` / `main`） | `SpellDeckBattle_v1.8_ESC_Touch_Windows.zip`（轻量）、`SpellDeckBattle_v1.8_ESC_Touch_Android.apk`（轻量）、**`SpellDeckBattle_v1.8_ArtEmbedded_Android.apk`（完整包，含图像）**、`SpellDeckBattle_source_v1.8.zip` |
 | v1.7 | 图片排查与节点随机化 | Windows x64（**完整包**） | ❌ 仅 Release | `SpellDeckBattle_v1.7_Full_Windows.zip`（v1.7 完整打包，已内嵌 `art/` 美术资源与 `saves/`，解压即完整美术版，无需另下 art 包） |
 | v1.6 | 布局v2与护盾显示 | Windows x64 | ❌ 仅 Release | `SpellDeckBattle_v1.6_LayoutV2_Shield_Windows.zip`（exe + pck + README，不含图片，需另下 art 包） |
 | v1.5 | 商店事件全屏与伤害强化 | Windows x64 | ✅ 已开放（tag `v1.5` / `main`） | `SpellDeckBattle_v1.5_ShopEvent_Damage_Windows.zip`、`SpellDeckBattle_source_v1.5.zip`、**`SpellDeckBattle_art.zip`（美术资源包，见下）** |
@@ -28,11 +28,16 @@
 - **v1.8** Windows 包为 exe + pck + `README.txt` 与空 `art/`、`saves/` 目录，**不含图片**，需按下方说明额外下载 art 包并解压到根目录。
 - **v1.1–v1.6** 的安装包只有 exe + pck（v1.6 另含 `README.txt` 与空目录，均不含图片），需按下方说明额外下载 art 包并解压到根目录。
 
-**Android**：[v1.8 Release](https://github.com/butterfly-bt/SpellDeckBattle/releases/tag/v1.8) 提供 `SpellDeckBattle_v1.8_ESC_Touch_Android.apk`（原文件 `com.spelldeck.battle.apk`，包名 `com.spelldeck.battle`，arm64-v8a，debug 签名，versionCode=8 / versionName=1.8.0，minSdk 21 / targetSdk 34）。v1.8 加入触屏拖拽出牌、横屏 `sensor_landscape`、系统返回键映射 ESC；图片读取跳过 exe 同级，外置图片请放入应用私有目录 `user://art/`，存档固定 `user://saves/save.json`。APK 内不含 `art/` 图片资源，无图画版仍可启动。v1.2 为首个 Android 安装包；各 APK 均未在真机/模拟器上做运行验证，建议安装后先测主菜单与第一章。
+**Android**：[v1.8 Release](https://github.com/butterfly-bt/SpellDeckBattle/releases/tag/v1.8) 提供两款安装包（包名 `com.spelldeck.battle`，arm64-v8a，debug 签名，versionCode=8 / versionName=1.8.0，minSdk 21 / targetSdk 34）：
+- **`SpellDeckBattle_v1.8_ArtEmbedded_Android.apk`（完整包，含图像，约 302 MB）**：内嵌 `assets/art/` 177 个美术文件（八类齐全），安装即完整美术版，开箱即玩；MD5 `29524e0fda77f8887ca7b0d3302efccb`。
+- **`SpellDeckBattle_v1.8_ESC_Touch_Android.apk`（轻量版，约 23 MB，原 `com.spelldeck.battle.apk`）**：不含图片，适合**需要自己换画风**的玩家——把自定义 PNG 放进应用私有目录 `user://art/` 即可覆盖，缺图 / 坏图自动回退程序化占位；MD5 `31a51ceb4af1763f3885a11f67b63aa8`。
+v1.8 加入触屏拖拽出牌、横屏 `sensor_landscape`、系统返回键映射 ESC；图片读取跳过 exe 同级，存档固定 `user://saves/save.json`。v1.2 为首个 Android 安装包；各 APK 均未在真机/模拟器上做运行验证，建议安装后先测主菜单与第一章。
 
 ### ⚠️ 美术资源包（art 包）· 必读
 
-> **v1.1–v1.6 与 v1.8 的 Windows 安装包内不含任何图片。请额外下载 `SpellDeckBattle_art.zip`（原始文件名 `art.zip`，约 277 MB / 198 个文件），解压出 `art/` 文件夹放到游戏根目录**——即与 `SpellDeckBattle.exe`、`SpellDeckBattle.pck` 同级（`<游戏根目录>/art/bg/…`）。v1.7 完整包已自带 `art/`，无需此步；Android APK 均不含图片，需放入 `user://art/`。
+> **完整包（含图像）开箱即玩；轻量版不含图片，适合自己换画风。**
+> - Windows：v1.1–v1.6 与 v1.8 的安装包不含图片，请额外下载 `SpellDeckBattle_art.zip`（原始文件名 `art.zip`，约 277 MB / 198 个文件），解压出 `art/` 放到游戏根目录（与 `SpellDeckBattle.exe`、`.pck` 同级，即 `<游戏根目录>/art/bg/…`）；要自己换画风就用轻量版，把同名 PNG 覆盖进 `art/`。v1.7 完整包已自带 `art/`，无需此步。
+> - Android：v1.8 的 `SpellDeckBattle_v1.8_ArtEmbedded_Android.apk` 是**完整包（含图像）**，不用再放图；轻量版 `SpellDeckBattle_v1.8_ESC_Touch_Android.apk` 与 v1.2 APK 不含图片，自定义图片请放入应用私有目录 `user://art/`。
 >
 > - **不装 art 包游戏依然能启动、正常游玩与通关，但会是「无图画版」**：主菜单背景、章节背景、卡框、卡面插画、角色立绘、敌怪立绘、UI 图标、地图背景、战斗特效全部退回程序化色块 + 文字占位。
 > - **装上 art 包才是完整美术版；也意味着玩家可以自己改画风**：`art/` 全部是外置明文 PNG，用同名文件覆盖即可换图，换坏图 / 删图会自动回退占位，不报错不崩溃；只替换其中几张也可以。

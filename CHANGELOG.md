@@ -21,14 +21,15 @@ GitHub Release 附件名不支持非 ASCII 字符，上传时统一改为等义 
 | v1.6 | `SpellDeckBattle_v1.6_布局v2与护盾显示_Windows.zip` | `SpellDeckBattle_v1.6_LayoutV2_Shield_Windows.zip` |
 | v1.7 | `spelldeckbattle.zip`（完整包，含 exe + pck + art/ + saves/ + README.txt） | `SpellDeckBattle_v1.7_Full_Windows.zip` |
 | v1.8 | `SpellDeckBattle_v1.8_ESC暂停与触屏适配_Windows.zip` | `SpellDeckBattle_v1.8_ESC_Touch_Windows.zip` |
-| v1.8 Android | `com.spelldeck.battle.apk` | `SpellDeckBattle_v1.8_ESC_Touch_Android.apk` |
+| v1.8 Android（轻量） | `com.spelldeck.battle.apk` | `SpellDeckBattle_v1.8_ESC_Touch_Android.apk` |
+| v1.8 Android（完整包，含图像） | `SpellDeckBattle_v1.8_ArtEmbedded_Android.apk` | `SpellDeckBattle_v1.8_ArtEmbedded_Android.apk` |
 | v1.8 源码 | `SpellDeckBattle_source_v1.8.zip` | `SpellDeckBattle_source_v1.8.zip` |
 | 美术资源包（v1.5 Release，供 v1.3–v1.6、v1.8 使用） | `art.zip` | `SpellDeckBattle_art.zip` |
 源码开放：**v1.3、v1.5、v1.8**（v1.8 在 `main` 与 tag `v1.8`，v1.5 / v1.3 在对应 tag）；其余版本仅有 Release，不提供源码。
 
 ### 美术资源包（art 包）说明
 
-- v1.1–v1.6 与 v1.8 的 Windows 安装包均**不含图片**（v1.7 完整包已内嵌本 art 包的同款 `art/` 目录，无需再下；v1.6 为 exe + pck 轻量包，单独发布了 `SpellDeckBattle_v1.6_LayoutV2_Shield_Windows.zip`）；Android APK 均不含内置 `art/`，图片需放入 `user://art/`；`art.zip`（Release 附件名 `SpellDeckBattle_art.zip`，289,441,468 字节 / 约 277 MB，198 个文件，MD5 `d036ed4ea74c43ca52df0270cd0e90bb`）是独立的美术资源包，挂载在 [v1.5 Release](https://github.com/butterfly-bt/SpellDeckBattle/releases/tag/v1.5)。
+- v1.1–v1.6 与 v1.8 的 Windows 安装包均**不含图片**（v1.7 完整包已内嵌本 art 包的同款 `art/` 目录，无需再下；v1.6 为 exe + pck 轻量包，单独发布了 `SpellDeckBattle_v1.6_LayoutV2_Shield_Windows.zip`）；Android 分「完整包（含图像）」与「轻量版」两款，完整包已内置 `art/`，轻量版图片需放入 `user://art/`；`art.zip`（Release 附件名 `SpellDeckBattle_art.zip`，289,441,468 字节 / 约 277 MB，198 个文件，MD5 `d036ed4ea74c43ca52df0270cd0e90bb`）是独立的美术资源包，挂载在 [v1.5 Release](https://github.com/butterfly-bt/SpellDeckBattle/releases/tag/v1.5)。
 - 用法：**解压到游戏根目录，得到 `<游戏根目录>/art/`**（与 `SpellDeckBattle.exe`、`SpellDeckBattle.pck` 同级）。不装也能启动游玩，但是「无图画版」（全部程序化占位）；装上才是完整美术版。
 - 内容：`art/bg`（含 1280 / 1920 / 1280_webp / 1920_webp 备选）、`art/cards`（含 1024 备选）、`art/characters`（含 256 / 512）、`art/enemies`（含 256 / 512）、`art/frames`、`art/fx`、`art/map`、`art/ui`（含 256 / 512）。全部为明文 PNG / WebP，同名覆盖即可自定义画风，坏图 / 删图自动回退占位。
 - 兼容：v1.4–v1.6、v1.8 支持全部八类（v1.6 起另绑定 `icon_deck` / `icon_draw_pile` / `icon_discard_pile` / `icon_sealed_pile` 四个图标槽，art 包内已包含）；v1.3 仅读取 `bg` `cards` `characters` `enemies` `frames` `ui` 六类（`map` / `fx` 为 v1.4 新增，v1.3 忽略）。v1.1、v1.2 未完整支持该包。
@@ -38,7 +39,8 @@ GitHub Release 附件名不支持非 ASCII 字符，上传时统一改为等义 
 ## v1.8（Gen-9 · ESC暂停、魔力徽章与Android触屏）— 当前最新发布版
 
 - **Windows**：`SpellDeckBattle_v1.8_ESC_Touch_Windows.zip`（原文件 `SpellDeckBattle_v1.8_ESC暂停与触屏适配_Windows.zip`，30,371,768 字节 / 约 29 MB，MD5 `8502cc2dfcefb402a5cc279af5a7a3e1`）；含 `SpellDeckBattle.exe`（84,214,784 字节，MD5 `8e342c1668a1fd2f77623cd3e37decc3`）、`SpellDeckBattle.pck`（164,656 字节，MD5 `d6dd9c216d422a7a495c296754305b76`）、`README.txt` 及空 `art/*`、`saves/` 目录；**不含图片**，需另下 `SpellDeckBattle_art.zip` 解压至根目录，否则为无图画版。
-- **Android（新增）**：`SpellDeckBattle_v1.8_ESC_Touch_Android.apk`（原文件 `com.spelldeck.battle.apk`，24,293,401 字节 / 约 23 MB，MD5 `31a51ceb4af1763f3885a11f67b63aa8`）；包名 `com.spelldeck.battle`，arm64-v8a，debug 签名（CN=Android Debug），versionCode=8 / versionName=1.8.0，minSdk 21 / targetSdk 34；`assets/data/` 下 4 个原始 CSV 与源码逐字节一致，APK 内无 `art/` 图片、无 docs/build/测试残留。
+- **Android 轻量版（不含图片）**：`SpellDeckBattle_v1.8_ESC_Touch_Android.apk`（原文件 `com.spelldeck.battle.apk`，24,293,401 字节 / 约 23 MB，MD5 `31a51ceb4af1763f3885a11f67b63aa8`）；包名 `com.spelldeck.battle`，arm64-v8a，debug 签名（CN=Android Debug），versionCode=8 / versionName=1.8.0，minSdk 21 / targetSdk 34；`assets/data/` 下 4 个原始 CSV 与源码逐字节一致，APK 内无 `art/` 图片、无 docs/build/测试残留。适合自己换画风：把自定义 PNG 放进 `user://art/`。
+- **Android 完整包（含图像）**：`SpellDeckBattle_v1.8_ArtEmbedded_Android.apk`（316,778,446 字节 / 约 302 MB，MD5 `29524e0fda77f8887ca7b0d3302efccb`）；与轻量版同版本，额外内嵌 `assets/art/` 177 个美术文件（bg / cards / characters / enemies / frames / fx / map / ui 八类），安装即完整美术版；其余程序、签名、4 张 CSV 与轻量版一致（仅签名文件与 `assets/art/` 不同）。
 - **源码**：✅ 已开放（tag `v1.8` / `main` 与附件 `SpellDeckBattle_source_v1.8.zip`，96,165 字节，MD5 `3b716ef29208862404ae455c341ece6c`）。
 
 ### 相对 v1.7 的变化（任务13）

@@ -239,5 +239,6 @@ SpellDeckBattle 迭代包命名清单
     其余版本只开放 Release，tag 仅含 RELEASE_ONLY.md。
   - v1.7 Release 中的 SpellDeckBattle_v1.7_Full_Windows.zip 为带完整 art/ 的 v1.7 打包；
     官方轻量包 SpellDeckBattle_v1.7_图片排查与节点随机化_Windows.zip（MD5 778d7dbe…）未单独归档。
-  - 美术资源包 SpellDeckBattle_art.zip（见 v1.5 Release）适用于 v1.3 – v1.8（v1.7 完整包已内嵌 art/）；
-    Android APK 不含内置 art/，图片需放入应用私有 user://art/。
+  - 美术资源包 SpellDeckBattle_art.zip（见 v1.5 Release）适用于 v1.3 – v1.8 轻量版；v1.7 完整包与
+    v1.8 Android 完整包 SpellDeckBattle_v1.8_ArtEmbedded_Android.apk 已内嵌 art/（完整包含图像开箱即玩；
+    需要自己换画风的可选轻量版，把自定义 PNG 放入根目录 art/ 或 Android user://art/）。
