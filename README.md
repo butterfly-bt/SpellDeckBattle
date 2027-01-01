@@ -10,13 +10,15 @@
 
 前往 [Releases](https://github.com/butterfly-bt/SpellDeckBattle/releases) 下载对应版本：
 
-| 版本 | 代号 | 平台 | 源码 | Release 附件 |
+| 版本 | 代号 | 平台 | 源码 | Release 附件（实际文件名） |
 | --- | --- | --- | --- | --- |
-| v1.5 | 商店事件全屏与伤害强化 | Windows x64 | ✅ 已开放（tag `v1.5` / `main`） | `SpellDeckBattle_v1.5_商店事件全屏与伤害强化_Windows.zip`、`SpellDeckBattle_source_v1.5.zip` |
-| v1.4 | UI打磨与敌怪AI | Windows x64 | ❌ 仅 Release | `SpellDeckBattle_v1.4_UI打磨与敌怪AI_Windows.zip` |
-| v1.3 | 全量图像绑定 | Windows x64 | ✅ 已开放（tag `v1.3`） | `SpellDeckBattle_v1.3_全量图像绑定_Windows.zip`、`SpellDeckBattle_source_v1.3.zip` |
-| v1.2 | 背景立绘版 | Android（arm64-v8a） | ❌ 仅 Release | `SpellDeckBattle_v1.2_背景立绘版_Android.apk` |
-| v1.1 | 反馈修复版 | Windows x64 | ❌ 仅 Release | `SpellDeckBattle_v1.1_反馈修复版_Windows.zip` |
+| v1.5 | 商店事件全屏与伤害强化 | Windows x64 | ✅ 已开放（tag `v1.5` / `main`） | `SpellDeckBattle_v1.5_ShopEvent_Damage_Windows.zip`、`SpellDeckBattle_source_v1.5.zip` |
+| v1.4 | UI打磨与敌怪AI | Windows x64 | ❌ 仅 Release | `SpellDeckBattle_v1.4_UIPolish_EnemyAI_Windows.zip` |
+| v1.3 | 全量图像绑定 | Windows x64 | ✅ 已开放（tag `v1.3`） | `SpellDeckBattle_v1.3_FullArtBinding_Windows.zip`、`SpellDeckBattle_source_v1.3.zip` |
+| v1.2 | 背景立绘版 | Android（arm64-v8a） | ❌ 仅 Release | `SpellDeckBattle_v1.2_BackgroundPortrait_Android.apk` |
+| v1.1 | 反馈修复版 | Windows x64 | ❌ 仅 Release | `SpellDeckBattle_v1.1_FeedbackFix_Windows.zip` |
+
+> 迭代原命名规则为 `SpellDeckBattle_v<主.次>_<中文代号>_<平台>.<扩展名>`（如 `SpellDeckBattle_v1.5_商店事件全屏与伤害强化_Windows.zip`）。因 GitHub Release 附件名不支持非 ASCII 字符，上传时统一改为等义 ASCII 附件名，对应关系见 [CHANGELOG.md](CHANGELOG.md#附件文件名对照)；文件内容与 MD5 均未改动。
 
 **Windows 运行方式**：完整解压 zip 后双击 `SpellDeckBattle.exe`（须与 `SpellDeckBattle.pck` 同目录，`art/`、`saves/` 为外置资源与便携存档目录）。
 
@@ -53,6 +55,7 @@
    - tag `v1.3` = v1.3 源码快照（独立提交历史，与 `main` 无共同祖先，便于单独检出）。
 3. **源码未开放版本（v1.1 / v1.2 / v1.4）**：只发布 Release 二进制，不提供源码分支或源码压缩包。对应 tag（`v1.1`、`v1.2`、`v1.4`）仅包含一份说明文件 `RELEASE_ONLY.md`，因此 GitHub Release 页面自动生成的 “Source code (zip/tar.gz)” 也不含任何游戏源码。
 4. **v1.2 说明**：v1.2 的 Windows 安装包在归档时未单独留存，当前 v1.2 Release 提供的是官方 Android 安装包（APK，MD5 `f349280d813045977f410638c4829cc3`，与迭代清单一致）。同名文件 `SpellDeckBattle_windows v1.2 .zip` 经 MD5 校验实际为 v1.3 构建（`908b046a…`），未按 v1.2 发布。
+5. **附件命名**：GitHub Release 附件名仅支持 ASCII，原中文命名（`build/releases/` 规则）与 Release 实际附件名一一对应，文件字节完全一致；对照表见 [CHANGELOG.md](CHANGELOG.md#附件文件名对照)。
 
 ---
 

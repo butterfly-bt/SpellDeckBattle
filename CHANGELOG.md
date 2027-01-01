@@ -4,6 +4,20 @@
 原始清单与规则请见 [docs/RELEASES.txt](docs/RELEASES.txt)。
 
 二进制获取：各版本安装包见 [GitHub Releases](https://github.com/butterfly-bt/SpellDeckBattle/releases)。
+
+### 附件文件名对照
+
+GitHub Release 附件名不支持非 ASCII 字符，上传时统一改为等义 ASCII 名，文件内容与 MD5 不变：
+
+| 版本 | 迭代原名（`build/releases/`） | Release 实际附件名 |
+| --- | --- | --- |
+| v1.1 | `SpellDeckBattle_v1.1_反馈修复版_Windows.zip` | `SpellDeckBattle_v1.1_FeedbackFix_Windows.zip` |
+| v1.2 | `SpellDeckBattle_v1.2_背景立绘版_Android.apk` | `SpellDeckBattle_v1.2_BackgroundPortrait_Android.apk` |
+| v1.3 | `SpellDeckBattle_v1.3_全量图像绑定_Windows.zip` | `SpellDeckBattle_v1.3_FullArtBinding_Windows.zip` |
+| v1.3 源码 | `SpellDeckBattle_source_v1.3.zip` | `SpellDeckBattle_source_v1.3.zip` |
+| v1.4 | `SpellDeckBattle_v1.4_UI打磨与敌怪AI_Windows.zip` | `SpellDeckBattle_v1.4_UIPolish_EnemyAI_Windows.zip` |
+| v1.5 | `SpellDeckBattle_v1.5_商店事件全屏与伤害强化_Windows.zip` | `SpellDeckBattle_v1.5_ShopEvent_Damage_Windows.zip` |
+| v1.5 源码 | `SpellDeckBattle_source_v1.5.zip` | `SpellDeckBattle_source_v1.5.zip` |
 源码开放：**仅 v1.3 与 v1.5**（v1.5 在 `main` 与 tag `v1.5`，v1.3 在 tag `v1.3`）；其余版本仅有 Release，不提供源码。
 
 ---
@@ -37,7 +51,7 @@
 
 ## v1.5（Gen-6 · 商店事件全屏与伤害强化）— 最新可用发布版
 
-- **Windows**：`SpellDeckBattle_v1.5_商店事件全屏与伤害强化_Windows.zip`（约 29 MB，MD5 `50a77f34815499e6e856cedaf1065ed9`）
+- **Windows**：`SpellDeckBattle_v1.5_ShopEvent_Damage_Windows.zip`（迭代原名 `SpellDeckBattle_v1.5_商店事件全屏与伤害强化_Windows.zip`，约 29 MB，MD5 `50a77f34815499e6e856cedaf1065ed9`）
 - **源码**：✅ 已开放 — `main` 分支 / tag `v1.5` / Release 附件 `SpellDeckBattle_source_v1.5.zip`（MD5 `fff8ba1508391fbfecd6dd48b2b6d4ef`）
 
 ### 相对 v1.4 的变化（任务10 / v1.5）
@@ -55,7 +69,7 @@
 
 ## v1.4（Gen-5 · UI打磨与敌怪AI）
 
-- **Windows**：`SpellDeckBattle_v1.4_UI打磨与敌怪AI_Windows.zip`（约 29 MB，MD5 `a80f09313a4898c3f03dd5cb39276ce5`）
+- **Windows**：`SpellDeckBattle_v1.4_UIPolish_EnemyAI_Windows.zip`（迭代原名 `SpellDeckBattle_v1.4_UI打磨与敌怪AI_Windows.zip`，约 29 MB，MD5 `a80f09313a4898c3f03dd5cb39276ce5`）
 - **源码**：❌ 仅 Release，不开放源码
 
 ### 相对 v1.3 的变化（任务9）
@@ -74,7 +88,7 @@
 
 ## v1.3（Gen-4 · 全量图像绑定）
 
-- **Windows**：`SpellDeckBattle_v1.3_全量图像绑定_Windows.zip`（约 29 MB，MD5 `908b046a9885d77cf1404e05981d4e4d`）
+- **Windows**：`SpellDeckBattle_v1.3_FullArtBinding_Windows.zip`（迭代原名 `SpellDeckBattle_v1.3_全量图像绑定_Windows.zip`，约 29 MB，MD5 `908b046a9885d77cf1404e05981d4e4d`）
 - **源码**：✅ 已开放 — tag `v1.3` / Release 附件 `SpellDeckBattle_source_v1.3.zip`（MD5 `7a3cc89656e71eeb597e978272ded7c9`）
 
 ### 相对 v1.2 的变化（按新版 rules_assets.md 全量图像绑定，未改任何数值与规则）
@@ -93,7 +107,7 @@
 
 ## v1.2（Gen-3 · 背景立绘版 · 首个 Android 包）
 
-- **Android**：`SpellDeckBattle_v1.2_背景立绘版_Android.apk`（约 24 MB，arm64-v8a，debug 签名，MD5 `f349280d813045977f410638c4829cc3`）
+- **Android**：`SpellDeckBattle_v1.2_BackgroundPortrait_Android.apk`（迭代原名 `SpellDeckBattle_v1.2_背景立绘版_Android.apk`，约 24 MB，arm64-v8a，debug 签名，MD5 `f349280d813045977f410638c4829cc3`）
 - **Windows**：迭代清单记录的 `SpellDeckBattle_v1.2_背景立绘版_Windows.zip`（MD5 `259c90dc3c4744270fbf6f8a3b2eb4ad`）未在本次归档中留存，故 v1.2 Release 仅提供 Android 安装包。
 - **源码**：❌ 仅 Release，不开放源码
 
@@ -110,7 +124,7 @@
 
 ## v1.1（Gen-2 · 反馈修复版）
 
-- **Windows**：`SpellDeckBattle_v1.1_反馈修复版_Windows.zip`（约 29 MB，MD5 `2d21e8289acc4a6b72c662f745b1a724`）
+- **Windows**：`SpellDeckBattle_v1.1_FeedbackFix_Windows.zip`（迭代原名 `SpellDeckBattle_v1.1_反馈修复版_Windows.zip`，约 29 MB，MD5 `2d21e8289acc4a6b72c662f745b1a724`）
 - **源码**：❌ 仅 Release，不开放源码
 
 ### 相对 v1.0 的变化（5 条反馈修复）
